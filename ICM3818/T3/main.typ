@@ -71,7 +71,7 @@
     A = min(C_(i,j), 1-C_(i,j)) \
     tilde(alpha) = cases(
       sqrt(2m_1m_2A)"," & quad A < m_1/(2m_2), 
-      A / m_1 + 1/2 m_2"," & quad A >= m_1/(2m_2)
+      A m_2 + 1/2 m_1"," & quad A >= m_1/(2m_2)
     ) \
     alpha = cases(
       tilde(alpha) & quad C_(i,j) <= 0.5, 
@@ -548,7 +548,7 @@
         
     
     #figure(
-      image("assets/fig_d.png", width:60%),
+      image("assets/fig_d.png", width:66%),
       caption: [Tramos de polinomios de Legendre de orden 3 sobre los puntos medios de cada segmento rectilíneo original.],
     )<fig:4>
 
@@ -578,7 +578,7 @@
     vb(u)^((k)) (vb(x)^((k))) = sum_(i,j) vb(u)_(i,j) w^((k))_(i,j) \
     $
 
-    Luego, la velocidad de cada punto del frente en $t+1$ será
+    Luego, la posición de cada punto del frente en $t+1$ será
     $
     vb(x)^((k), t+1) = vb(x)^((k), t) + vb(u)^((k))  Delta t \
     $
@@ -586,7 +586,7 @@
     En la @fig:5 se muestran los puntos originales más los puntos agregados del frente (rojo), y los puntos advectados (azul) para $Delta t= 0.01$.
 
     #figure(
-      image("assets/fig_e.png", width:60%),
+      image("assets/fig_e.png", width:66%),
       caption: [Polinomio con 2 puntos nuevos entre cada punto medio en la configuración original (rojo) y advectado (azul) para $Delta t= 0.01$.],
     )<fig:5>
 
@@ -608,10 +608,48 @@
     dv(x^((3)), u)(u) = -1/6(3u^2-12u+11) vb(x)_0 + 1/2(3u^2-10u+6) vb(x)_1 - 1/2(3u^2-8u+3) vb(x)_2 + 1/6(3u^2-6u+2) vb(x)_3 \
     $
 
+    *Respuesta*
+
+    Para determinar el efecto combinado de la presión y la tensión superficial sobre los marcadores advectados $vb(x)^((k), t+1)$, primero se identifica la celda mixta $(i,j)$ que contiene a cada marcador mediante
+
+    $ i = floor(x_f^((l),"adv") / (Delta x)) + 1, quad j = floor(y_f^((l),"adv") / (Delta y)) + 1 $
+
+    En cada celda mixta $(i,j)$, la fuerza neta de presión por unidad de área (equivalente a fuerza por unidad de volumen en 2D de profundidad unitaria) se obtiene a partir del campo de presión calculado en el inciso b) mediante diferencias finitas centradas de segundo orden:
+
+    $ vb(f)_P = -nabla P_(i,j) = -( (P_(i+1,j) - P_(i-1,j)) / (2 Delta x), (P_(i,j+1) - P_(i,j-1)) / (2 Delta y)) $
+
+    Por otro lado, la fuerza de tensión superficial por unidad de longitud de arco se relaciona con la curvatura $kappa$ y la normal unitaria $vu(n)$ mediante las fórmulas de Frenet-Serret, de modo que para un coeficiente de tensión superficial constante se cumple
+
+    $ sigma kappa vu(n) = sigma (dif vb(t)) / (dif s) $
+
+    Integrando a lo largo del sub-segmento de interfaz $[s_1, s_2]$ asociado a cada punto marcador (de ancho $Delta u = 1/3$, delimitado por $u_1 = u - 1/6$ y $u_2 = u + 1/6$ en el parámetro de interpolación) y distribuyendo dicha fuerza sobre el área de la celda $Delta x Delta y$, la fuerza de tensión superficial por unidad de área resulta:
+
+    $ vb(f)_sigma = 1 / (Delta x Delta y) integral_(s_1)^(s_2) sigma kappa vu(n) dif s = (sigma (vb(t)_2 - vb(t)_1)) / (Delta x Delta y) $
+
+    donde los vectores tangentes unitarios $vb(t)_1 = vb(t)(u_1)$ y $vb(t)_2 = vb(t)(u_2)$ se obtienen normalizando la derivada del polinomio interpolador de Legendre de orden 3 respecto del parámetro $u$:
+
+    $ (dif vb(x)^((3))) / (dif u)(u) = -1/6 (3u^2 - 12u + 11) vb(x)_0 + 1/2 (3u^2 - 10u + 6) vb(x)_1 - 1/2 (3u^2 - 8u + 3) vb(x)_2 + 1/6 (3u^2 - 6u + 2) vb(x)_3 $
+
+    $ vb(t)(u) = (dif vb(x)^((3)) \/ dif u) / norm(dif vb(x)^((3)) \/ dif u) $
+
+    En los puntos medios originales interiores ($u = u_"fin"$), $vb(t)_1$ se evalúa en $u_"fin" - 1/6$ del tramo actual y $bold(t)_2$ en $u_"ini" + 1/6$ del tramo adyacente, mientras que en los extremos globales del frente se utiliza medio sub-segmento.
+
+    Aplicando el balance de fuerzas por unidad de área a lo largo de los ejes $x$ e $y$ en cada celda mixta:
+
+    $ sum vb(f) = vb(f)_P + vb(f)_sigma = rho_"mix" vb(a) $
+
+    con $rho_"mix" = rho_R C_(i,j)^(t + Delta t) + rho_0 (1 - C_(i,j)^(t + Delta t))$, se integra la aceleración resultante en el paso de tiempo $Delta t = 0.01$ para obtener las coordenadas corregidas de los puntos del frente:
+
+    $ x_f^((l),"bal") = x_f^((l),"adv") + (Delta t^2) / rho_"mix" (f_(P,x) + f_(sigma,x)) $
+
+    $ y_f^((l),"bal") = y_f^((l),"adv") + (Delta t^2) / rho_"mix" (f_(P,y) + f_(sigma,y)) $
+
     #figure(
-      image("assets/fig_f.png", width:60%),
-      caption: [],
-    )<fig:6>
+      image("assets/fig_f.png", width: 66%),
+      caption: [Frente advectado (azul) y el nuevo frente (verde) con balance de presión y tensión superficial para $Delta t = 0.01$.],
+    ) <fig6>
+
+    En la @fig6 se observa que el gradiente de presión interno ($bold(f)_P$, dirigido hacia el exterior de la fase de referencia) tiende a expandir el frente, mientras que la tensión superficial ($bold(f)_sigma$, dirigida hacia el centro de curvatura) se opone a dicho desplazamiento. En las zonas de mayor curvatura local a lo largo de la diagonal mixta, la componente capilar supera al gradiente de presión y desplaza los marcadores levemente hacia el interior de la fase de referencia, suavizando las ondulaciones introducidas por la interpolación cúbica; en cambio, en los extremos superior izquierdo e inferior derecho, donde la interfaz es casi plana ($bold(t)_2 approx bold(t)_1$), la fuerza capilar es despreciable y ambas curvas prácticamente coinciden.
 
 
 #pagebreak()

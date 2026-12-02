@@ -44,7 +44,7 @@ end
 plic_a = reconstruccion_PLIC(C, Nx, Ny, dx, dy);
 
 fprintf('Celdas y segmentos rectilineos\n');
-fprintf('Celda (i,j) |  C_ij  |    mx   |    my   |    a    |     (xm, ym) |     (x1, y1) |     (x2, y2)\n');
+fprintf('Celda (i,j) |  C_ij  |    mx   |    my   |    a    |     (xm, ym)    |     (x1, y1)    |     (x2, y2)\n');
 for k = 1:length(plic_a)
     fprintf('   (%d,%d)    |  %4.2f  |  %5.3f  |  %5.3f  |  %5.3f  |  (%5.3f, %5.3f)  |  (%5.3f, %5.3f)  |  (%5.3f, %5.3f)\n', ...
         plic_a(k).i, plic_a(k).j, plic_a(k).C, ...
@@ -257,6 +257,10 @@ for i = 1:Nx
             if es_mixta(cW), cW = C(i,j); end
             if es_mixta(cN), cN = C(i,j); end
             if es_mixta(cS), cS = C(i,j); end
+
+            dCdx = (cE - cW) / (2*dx);
+            dCdy = (cN - cS) / (2*dy);
+            C_val = C(i,j) - dt * (u_cent(i,j)*dCdx + v_cent(i,j)*dCdy);
         
         % Las celdas llenas transfieren masa hacia las mixtas
         elseif ~es_mixta(C(i,j))
@@ -264,12 +268,14 @@ for i = 1:Nx
             if ~es_mixta(cW), cW = C(i,j); end
             if ~es_mixta(cN), cN = C(i,j); end
             if ~es_mixta(cS), cS = C(i,j); end
+
+            dCdx = (cE - cW) / (2*dx);
+            dCdy = (cN - cS) / (2*dy);
+            C_val = C(i,j) - dt * (u_cent(i,j)*dCdx + v_cent(i,j)*dCdy);
         end
 
-        dCdx = (cE - cW) / (2*dx);
-        dCdy = (cN - cS) / (2*dy);
-        C_val = C(i,j) - dt * (u_cent(i,j)*dCdx + v_cent(i,j)*dCdy);
-        C_new(i,j) = min(1.0, max(0.0, C_val));
+        %C_new(i,j) = min(1.0, max(0.0, C_val));
+        C_new(i,j) = C_val;
     end
 end
 
@@ -334,7 +340,7 @@ for k = 1:Nm-1
     end
 end
 
-Nf = length(xf); % 9 + 8*2 = 25 puntos marcadores
+Nf = length(xf);
 
 % Interpolación de velocidad desde malla escalonada (ponderación por área, Clase 24)
 uf = zeros(Nf, 1);
@@ -358,18 +364,10 @@ for l = 1:Nf
     % Ubicar celda mixta (i,j) que contiene al punto (xf_adv(l), yf_adv(l))
     ic = min(Nx, max(1, floor(xf_adv(l) / dx) + 1));
     jc = min(Ny, max(1, floor(yf_adv(l) / dy) + 1));
-    
-    % Fuerza de presión por unidad de área (-grad P) en la celda mixta
-    %P_ij = P_celdas(ic, jc);
-    %P_E  = P_celdas(min(Nx, ic+1), jc);
-    %P_N  = P_celdas(ic, min(Ny, jc+1));
-    
+        
     ii = ic + 1; jj = jc + 1;
     fP_x = -(P_celdas(ii+1, jj) - P_celdas(ii-1, jj)) / (2*dx);
     fP_y = -(P_celdas(ii, jj+1) - P_celdas(ii, jj-1)) / (2*dy);
-
-    %fP_x = -(P_E - P_ij) / dx;
-    %fP_y = -(P_N - P_ij) / dy;
     
     % Vectores tangentes unitarios t1 y t2 mediante derivada del polinomio (Hint + Clase 27)
     k_tramo = info_seg(l, 1);
@@ -377,28 +375,32 @@ for l = 1:Nf
     [p0, p1, p2, p3, u_ini, u_fin] = ventana_cubica(xm, ym, k_tramo, Nm);
     
     du_half = 1/6; % Mitad de sub-segmento entre marcadores refinados
+    
+    %u1 = max(u_ini, u_val - du_half);
+    %u2 = min(u_fin, u_val + du_half);
+    
+    %[tx1, ty1] = deriv_legendre3(p0, p1, p2, p3, u1);
+    %[tx2, ty2] = deriv_legendre3(p0, p1, p2, p3, u2);
+    
     u1 = max(u_ini, u_val - du_half);
-    u2 = min(u_fin, u_val + du_half);
-    
     [tx1, ty1] = deriv_legendre3(p0, p1, p2, p3, u1);
-    [tx2, ty2] = deriv_legendre3(p0, p1, p2, p3, u2);
-    
+
+    if abs(u_val - u_fin) < 1e-12 && k_tramo < Nm - 1
+        [p0_n, p1_n, p2_n, p3_n, u_ini_n, ~] = ventana_cubica(xm, ym, k_tramo + 1, Nm);
+        u2 = u_ini_n + du_half;
+        [tx2, ty2] = deriv_legendre3(p0_n, p1_n, p2_n, p3_n, u2);
+    else
+        u2 = min(u_fin, u_val + du_half);
+        [tx2, ty2] = deriv_legendre3(p0, p1, p2, p3, u2);
+    end
+
     t1 = [tx1, ty1] / norm([tx1, ty1]);
     t2 = [tx2, ty2] / norm([tx2, ty2]);
-    
-    % Longitud de elemento ds_l alrededor del marcador l
-    l_prev = max(1, l - 1);
-    l_next = min(Nf, l + 1);
-    ds_l = 0.5 * (hypot(xf_adv(l) - xf_adv(l_prev), yf_adv(l) - yf_adv(l_prev)) + ...
-                  hypot(xf_adv(l_next) - xf_adv(l), yf_adv(l_next) - yf_adv(l)));
-    if ds_l < 1e-12, ds_l = h / 3; end
-    
-    % Fuerza de tensión superficial por unidad de área: sigma*(t2 - t1)/ds_l
+        
     fs_x = sigma * (t2(1) - t1(1)) / (dx * dy);
     fs_y = sigma * (t2(2) - t1(2)) / (dx * dy);
     
-    % Desplazamiento resultante del balance de fuerzas en paso dt
-    rho_mix = rho_R * C(ic, jc) + rho_0 * (1.0 - C(ic, jc));
+    rho_mix = rho_R * C_new(ic, jc) + rho_0 * (1.0 - C_new(ic, jc));
     xf_bal(l) = xf_adv(l) + (dt^2 / rho_mix) * (fP_x + fs_x);
     yf_bal(l) = yf_adv(l) + (dt^2 / rho_mix) * (fP_y + fs_y);
 end
