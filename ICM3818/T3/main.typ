@@ -314,54 +314,26 @@
           [*$m_x x + m_y y = alpha$*]
         ),
 
-        [$ (1,6) $],
-        [$0.01$],
-        [$0.036$],
-        [$0.964$],
-        [$0.485$],
-        [$0.036 x + 0.964 y = 0.485$],
-
-        [$ (2,6) $],
-        [$0.01$],
-        [$0.195$],
-        [$0.805$],
-        [$0.428$],
-        [$0.195 x + 0.805 y = 0.428$],
-
-        [$ (3,6) $],
-        [$0.00$],
-        [$0.379$],
-        [$0.621$],
-        [$0.390$],
-        [$0.379 x + 0.621 y = 0.390$],
-
         [$ (1,5) $],
         [$0.82$],
-        [$0.051$],
-        [$0.949$],
+        [$0.049$],
+        [$0.951$],
         [$0.460$],
-        [$0.051 x + 0.949 y = 0.460$],
+        [$0.049 x + 0.951 y = 0.460$],
 
         [$ (2,5) $],
         [$0.71$],
-        [$0.280$],
-        [$0.720$],
-        [$0.381$],
-        [$0.280 x + 0.720 y = 0.381$],
+        [$0.277$],
+        [$0.723$],
+        [$0.382$],
+        [$0.277 x + 0.723 y = 0.382$],
 
         [$ (3,5) $],
         [$0.25$],
-        [$0.440$],
-        [$0.560$],
-        [$0.347$],
-        [$0.440 x + 0.560 y = 0.347$],
-
-        [$ (4,5) $],
-        [$0.00$],
-        [$0.479$],
-        [$0.521$],
-        [$0.357$],
-        [$0.479 x + 0.521 y = 0.357$],
+        [$0.438$],
+        [$0.562$],
+        [$0.348$],
+        [$0.438 x + 0.562 y = 0.348$],
 
         [$ (3,4) $],
         [$0.71$],
@@ -377,13 +349,6 @@
         [$0.339$],
         [$0.532 x + 0.468 y = 0.339$],
 
-        [$ (5,4) $],
-        [$0.00$],
-        [$0.546$],
-        [$0.454$],
-        [$0.359$],
-        [$0.546 x + 0.454 y = 0.359$],
-
         [$ (4,3) $],
         [$0.61$],
         [$0.539$],
@@ -393,45 +358,25 @@
 
         [$ (5,3) $],
         [$0.20$],
-        [$0.566$],
-        [$0.434$],
+        [$0.568$],
+        [$0.432$],
         [$0.345$],
-        [$0.566 x + 0.434 y = 0.345$],
-
-        [$ (6,3) $],
-        [$0.00$],
-        [$0.615$],
-        [$0.385$],
-        [$0.388$],
-        [$0.615 x + 0.385 y = 0.388$],
+        [$0.568 x + 0.432 y = 0.345$],
 
         [$ (5,2) $],
         [$0.61$],
-        [$0.715$],
-        [$0.285$],
-        [$0.372$],
-        [$0.715 x + 0.285 y = 0.372$],
-
-        [$ (6,2) $],
-        [$0.01$],
-        [$0.796$],
-        [$0.204$],
-        [$0.423$],
-        [$0.796 x + 0.204 y = 0.423$],
+        [$0.718$],
+        [$0.282$],
+        [$0.373$],
+        [$0.718 x + 0.282 y = 0.373$],
 
         [$ (5,1) $],
         [$0.72$],
-        [$0.949$],
-        [$0.051$],
-        [$0.450$],
-        [$0.949 x + 0.051 y = 0.450$],
+        [$0.951$],
+        [$0.049$],
+        [$0.451$],
+        [$0.951 x + 0.049 y = 0.451$],
 
-        [$ (6,1) $],
-        [$0.01$],
-        [$0.959$],
-        [$0.041$],
-        [$0.483$],
-        [$0.959 x + 0.041 y = 0.483$],
       ),
       caption: [Valores de $C_(i,j)$, $m_x$, $m_y$ y $alpha$ para las celdas consideradas.]
     )<tab:2>
@@ -440,6 +385,8 @@
       image("assets/fig_c.png", width:66%),
       caption: [Nuevos segmentos rectilíneos en cada celda mixta (PLIC) para $t+Delta t$.],
     )<fig:3>
+
+    De la @fig:3 y comparando los valores entre las @tab:1[Tablas] y @tab:2[], se puede ver que el frente apenas se desplaza, esto debido a que el paso de tiempo $Delta t$ es pequeño en comparación con las velocidades de advección, por lo que se necesitarían varios pasos de tiempo para ver que el frente se desplace significativamente hacia nuevas celdas.
 
     #v(200em)
 
@@ -453,7 +400,7 @@
       columns: (1fr, 1fr)
     )
 
-    #v(2em)
+   
 
     *Respuesta*
 
@@ -600,57 +547,49 @@
 
     Hint: puede encontrar la tangente al polinomio de Legendre simplemente derivándolo con respecto del parámetro u y evaluándolo en el punto de interés.
 
-    *Respuesta*
-
-    Primero se calcula la tangente a cada polinomio de Legendre a partir de su derivada respecto al parámetro $u$
-
-    $
-    dv(x^((3)), u)(u) = -1/6(3u^2-12u+11) vb(x)_0 + 1/2(3u^2-10u+6) vb(x)_1 - 1/2(3u^2-8u+3) vb(x)_2 + 1/6(3u^2-6u+2) vb(x)_3 \
-    $
+    #v(2em) 
 
     *Respuesta*
 
-    Para determinar el efecto combinado de la presión y la tensión superficial sobre los marcadores advectados $vb(x)^((k), t+1)$, primero se identifica la celda mixta $(i,j)$ que contiene a cada marcador mediante
+    Se identifican las celdas mixtas que contienen los puntos de la frontera $vb(x)^((k), t+1)$ como
+    $
+     (i,j) = (floor(x_f^((k), t+1) / (Delta x)) + 1, floor(y_f^((k), t+1) / (Delta y)) + 1)
+    $
 
-    $ i = floor(x_f^((l),"adv") / (Delta x)) + 1, quad j = floor(y_f^((l),"adv") / (Delta y)) + 1 $
-
-    En cada celda mixta $(i,j)$, la fuerza neta de presión por unidad de área (equivalente a fuerza por unidad de volumen en 2D de profundidad unitaria) se obtiene a partir del campo de presión calculado en el inciso b) mediante diferencias finitas centradas de segundo orden:
+    Luego, la fuerza de presión por unidad de área se calcula como:
 
     $ vb(f)_P = -nabla P_(i,j) = -( (P_(i+1,j) - P_(i-1,j)) / (2 Delta x), (P_(i,j+1) - P_(i,j-1)) / (2 Delta y)) $
 
-    Por otro lado, la fuerza de tensión superficial por unidad de longitud de arco se relaciona con la curvatura $kappa$ y la normal unitaria $vu(n)$ mediante las fórmulas de Frenet-Serret, de modo que para un coeficiente de tensión superficial constante se cumple
+    y la fuerza de tensión superficial por unidad de longitud para una tensión constante como:
 
-    $ sigma kappa vu(n) = sigma (dif vb(t)) / (dif s) $
+    $ vb(f)_sigma = 1 / (Delta x Delta y) integral_(s_1)^(s_2) sigma kappa vu(n) dif s = (sigma (vu(t)_2 - vu(t)_1)) / (Delta x Delta y) $
 
-    Integrando a lo largo del sub-segmento de interfaz $[s_1, s_2]$ asociado a cada punto marcador (de ancho $Delta u = 1/3$, delimitado por $u_1 = u - 1/6$ y $u_2 = u + 1/6$ en el parámetro de interpolación) y distribuyendo dicha fuerza sobre el área de la celda $Delta x Delta y$, la fuerza de tensión superficial por unidad de área resulta:
+    donde $vu(t)_1 = vu(t)(u_1)$, $vu(t)_2 = vu(t)(u_2)$ son los vectores tangentes unitarios, que se calculan como la derivada de cada polinomio de Legendre respecto al parámetro $u$:
 
-    $ vb(f)_sigma = 1 / (Delta x Delta y) integral_(s_1)^(s_2) sigma kappa vu(n) dif s = (sigma (vb(t)_2 - vb(t)_1)) / (Delta x Delta y) $
+    $
+    vb(t) (u) = dv(x^((3)), u)(u) = -1/6(3u^2-12u+11) vb(x)_0 + 1/2(3u^2-10u+6) vb(x)_1 - 1/2(3u^2-8u+3) vb(x)_2 + 1/6(3u^2-6u+2) vb(x)_3 \
+    $
 
-    donde los vectores tangentes unitarios $vb(t)_1 = vb(t)(u_1)$ y $vb(t)_2 = vb(t)(u_2)$ se obtienen normalizando la derivada del polinomio interpolador de Legendre de orden 3 respecto del parámetro $u$:
+    $ vu(t)(u) = vb(t)/norm(vb(t)) (u) $
 
-    $ (dif vb(x)^((3))) / (dif u)(u) = -1/6 (3u^2 - 12u + 11) vb(x)_0 + 1/2 (3u^2 - 10u + 6) vb(x)_1 - 1/2 (3u^2 - 8u + 3) vb(x)_2 + 1/6 (3u^2 - 6u + 2) vb(x)_3 $
+  
+    Finalmente, se hace balance de fuerzas en cada celda mixta, se integra la aceleración y se obttienen las coordenadas corregidas del frente como:
 
-    $ vb(t)(u) = (dif vb(x)^((3)) \/ dif u) / norm(dif vb(x)^((3)) \/ dif u) $
+    $
+    sum vb(f) = vb(f)_P + vb(f)_sigma = rho_"mix" dot(vb(v)) , quad quad rho_"mix" = rho_R C_(i,j)^(t + Delta t) + rho_0 (1 - C_(i,j)^(t + Delta t))
+    $
+  
+    $ 
+    x_f^((k),t+1) &= x^((k),t+1) + (Delta t^2) / rho_"mix" (f_(P,x) + f_(sigma,x)) \
+    y_f^((k),t+1) &= y^((k),t+1) + (Delta t^2) / rho_"mix" (f_(P,y) + f_(sigma,y))
+    $
 
-    En los puntos medios originales interiores ($u = u_"fin"$), $vb(t)_1$ se evalúa en $u_"fin" - 1/6$ del tramo actual y $bold(t)_2$ en $u_"ini" + 1/6$ del tramo adyacente, mientras que en los extremos globales del frente se utiliza medio sub-segmento.
-
-    Aplicando el balance de fuerzas por unidad de área a lo largo de los ejes $x$ e $y$ en cada celda mixta:
-
-    $ sum vb(f) = vb(f)_P + vb(f)_sigma = rho_"mix" vb(a) $
-
-    con $rho_"mix" = rho_R C_(i,j)^(t + Delta t) + rho_0 (1 - C_(i,j)^(t + Delta t))$, se integra la aceleración resultante en el paso de tiempo $Delta t = 0.01$ para obtener las coordenadas corregidas de los puntos del frente:
-
-    $ x_f^((l),"bal") = x_f^((l),"adv") + (Delta t^2) / rho_"mix" (f_(P,x) + f_(sigma,x)) $
-
-    $ y_f^((l),"bal") = y_f^((l),"adv") + (Delta t^2) / rho_"mix" (f_(P,y) + f_(sigma,y)) $
-
+    De la @fig:6 se puede ver que en las partes de la frontera con mayor curvatura local, la frontera se desplaza hacia el centro de curvatura y suaviza la frontera (que son los lugares donde aumenta la tensión superficial en comparación a la presión), mientras que en los lugares más planos apenas se corrige la posición porque las fuerzas provocadas por la tensión superficial y la presión son similares.
+    
     #figure(
       image("assets/fig_f.png", width: 66%),
-      caption: [Frente advectado (azul) y el nuevo frente (verde) con balance de presión y tensión superficial para $Delta t = 0.01$.],
-    ) <fig6>
-
-    En la @fig6 se observa que el gradiente de presión interno ($bold(f)_P$, dirigido hacia el exterior de la fase de referencia) tiende a expandir el frente, mientras que la tensión superficial ($bold(f)_sigma$, dirigida hacia el centro de curvatura) se opone a dicho desplazamiento. En las zonas de mayor curvatura local a lo largo de la diagonal mixta, la componente capilar supera al gradiente de presión y desplaza los marcadores levemente hacia el interior de la fase de referencia, suavizando las ondulaciones introducidas por la interpolación cúbica; en cambio, en los extremos superior izquierdo e inferior derecho, donde la interfaz es casi plana ($bold(t)_2 approx bold(t)_1$), la fuerza capilar es despreciable y ambas curvas prácticamente coinciden.
-
+      caption: [Frente advectado (azul) y frente con balance de fuerzas (verde) para $Delta t = 0.01$.],
+    ) <fig:6>
 
 #pagebreak()
 
@@ -662,7 +601,7 @@
 
 = Anexo<anexo>
 
-== Código MATLAB
+== Códigos MATLAB
 
 #columns(2)[
 *main_T3.m:*

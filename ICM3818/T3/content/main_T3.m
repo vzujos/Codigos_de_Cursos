@@ -1,5 +1,3 @@
-clear; clc; close all;
-
 % Params
 Nx = 6;
 Ny = 6;
@@ -8,42 +6,31 @@ dx = h;
 dy = h;
 Lx = Nx * dx;
 Ly = Ny * dy;
-rho_0 = 1.0;    % Densidad fase original (C = 0)
-rho_R = 2.0;    % Densidad fase referencia (C = 1)
-mu_0  = 0.01;   % Viscosidad fase original
-mu_R  = 0.02;   % Viscosidad fase referencia
-sigma = 10.0;   % Coef de tension superficial
+rho_0 = 1.0;
+rho_R = 2.0;
+mu_0  = 0.01;
+mu_R  = 0.02;
+sigma = 10.0;
 dt    = 0.01;
 
 Nxt = Nx + 2;
 Nyt = Ny + 2;
-MaxIt = 10000;  % MaxIt para Poisson
-tol   = 1e-8;   % Tolerancia de convergencia
-beta  = 1.2;    % Factor sobrerelajacion SOR
+MaxIt = 10000;
+tol   = 1e-8;
 
-C_00 = [
-    0.0, 0.0, 0.0,  0.0, 0.0, 0.0;
-    0.8, 0.7, 0.25, 0.0, 0.0, 0.0;
-    1.0, 1.0, 0.7,  0.3, 0.0, 0.0;
-    1.0, 1.0, 1.0,  0.6, 0.2, 0.0;
-    1.0, 1.0, 1.0,  1.0, 0.6, 0.0;
-    1.0, 1.0, 1.0,  1.0, 0.7, 0.0
+C = [
+    0.0, 0.8, 1.0, 1.0, 1.0, 1.0;
+    0.0, 0.7, 1.0, 1.0, 1.0, 1.0;
+    0.0, 0.25, 0.7, 1.0, 1.0, 1.0;
+    0.0, 0.0, 0.3, 0.6, 1.0, 1.0;
+    0.0, 0.0, 0.0, 0.2, 0.6, 0.7;
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0
 ];
 
-C = zeros(Nx, Ny);
-for i = 1:Nx
-    for j = 1:Ny
-        C(i, j) = C_00(Ny - j + 1, i);
-    end
-end
 
-
-%=======
 % inciso a)
-%=======
 plic_a = reconstruccion_PLIC(C, Nx, Ny, dx, dy);
 
-fprintf('Celdas y segmentos rectilineos\n');
 fprintf('Celda (i,j) |  C_ij  |    mx   |    my   |    a    |     (xm, ym)    |     (x1, y1)    |     (x2, y2)\n');
 for k = 1:length(plic_a)
     fprintf('   (%d,%d)    |  %4.2f  |  %5.3f  |  %5.3f  |  %5.3f  |  (%5.3f, %5.3f)  |  (%5.3f, %5.3f)  |  (%5.3f, %5.3f)\n', ...
@@ -54,10 +41,7 @@ for k = 1:length(plic_a)
         plic_a(k).p2(1), plic_a(k).p2(2));
 end
 
-
-%=======
 % inciso b)
-%=======
 rho = zeros(Nxt, Nyt);
 mu  = zeros(Nxt, Nyt);
 for i = 2:Nx+1
@@ -91,13 +75,11 @@ v(1, 1)     = v(2, 1);
 u(1, Ny+2)  = u(1, Ny+1);
 v(Nx+2, 1)  = v(Nx+1, 1);
 
-% --- Paso 1: Predicción de velocidad intermedia u* y v* (Clases 17 y 18) ---
 ut = u;
 vt = v;
 for i = 2:Nx
     for j = 2:Ny+1
         rho_face = 0.5 * (rho(i+1,j) + rho(i,j));
-        
         u_e = 0.5 * (u(i+1,j) + u(i,j));
         u_w = 0.5 * (u(i,j)   + u(i-1,j));
         u_n = 0.5 * (u(i,j+1) + u(i,j));
@@ -148,7 +130,6 @@ end
 ut(Nx+1, 2:Ny+1) = ut(Nx, 2:Ny+1);
 vt(2:Nx+1, Ny+1) = vt(2:Nx+1, Ny);
 
-% --- Paso 2: Ecuación de Poisson de densidad variable para P (SOR) ---
 for it = 1:MaxIt
     P_old = P;
     P(1, :)     = P(2, :);
@@ -166,8 +147,8 @@ for it = 1:MaxIt
             div_ut = (ut(i,j) - ut(i-1,j))/dx + (vt(i,j) - vt(i,j-1))/dy;
             rhs = div_ut / dt;
             
-            P_GS = (aE*P(i+1,j) + aW*P(i-1,j) + aN*P(i,j+1) + aS*P(i,j-1) - rhs) ...
-                   / (aE + aW + aN + aS);
+            P_GS = (aE*P(i+1,j) + aW*P(i-1,j) + aN*P(i,j+1) + aS*P(i,j-1) - rhs) / (aE + aW + aN + aS);
+            beta  = 1.2;
             P(i,j) = (1.0 - beta)*P(i,j) + beta*P_GS;
         end
     end
@@ -178,9 +159,6 @@ for it = 1:MaxIt
     end
 end
 
-fprintf('\nPoisson de presión converge en %d iters (err = %.2e)\n', it, err_P);
-
-% --- Paso 3: Corrección de velocidad u^(n+1) y v^(n+1) ---
 u_new = ut;
 v_new = vt;
 for i = 2:Nx+1
@@ -203,26 +181,20 @@ u_new(2:Nx+1, Nyt) = u_new(2:Nx+1, Ny+1);
 
 P_celdas = P;
 
-% Verificacion de conservacion de masa por flujos
+% Verificacion de conservacion de flujo de masa
 Q_in  = sum(u_new(1, 2:Ny+1)) * dy + sum(v_new(2:Nx+1, 1)) * dx;
 Q_out = sum(u_new(Nx+1, 2:Ny+1)) * dy + sum(v_new(2:Nx+1, Ny+1)) * dx;
 div_u = zeros(Nx, Ny);
 for i = 2:Nx+1
     for j = 2:Ny+1
-        div_u(i-1, j-1) = (u_new(i, j) - u_new(i-1, j)) / dx + ...
-            (v_new(i, j) - v_new(i, j-1)) / dy;
+        div_u(i-1, j-1) = (u_new(i, j) - u_new(i-1, j)) / dx + (v_new(i, j) - v_new(i, j-1)) / dy;
     end
 end
 
-fprintf('\nConversacion de masa por flujos en bordes\n');
-fprintf('Q_in  = %.6f | Q_out = %.6f | Error = %.2e\n', ...
-    Q_in, Q_out, abs(Q_in - Q_out));
+fprintf('Q_in  = %.6f | Q_out = %.6f | Error = %.2e\n', Q_in, Q_out, abs(Q_in - Q_out));
 fprintf('max |div(u^(n+1))| = %.2e\n\n', max(abs(div_u), [], 'all'));
 
-
-%=======
 % inciso c)
-%=======
 u_cent = zeros(Nx, Ny);
 v_cent = zeros(Nx, Ny);
 for i = 1:Nx
@@ -251,36 +223,21 @@ for i = 1:Nx
         cN = C_ext(ii,jj+1);
         cS = C_ext(ii,jj-1);
 
-        % Las celdas mixtas reciben transferencia de masa desde las llenas
         if es_mixta(C(i,j))
             if es_mixta(cE), cE = C(i,j); end
             if es_mixta(cW), cW = C(i,j); end
             if es_mixta(cN), cN = C(i,j); end
-            if es_mixta(cS), cS = C(i,j); end
-
+            if es_mixta(cS), cS = C(i,j); end    
+    
             dCdx = (cE - cW) / (2*dx);
             dCdy = (cN - cS) / (2*dy);
             C_val = C(i,j) - dt * (u_cent(i,j)*dCdx + v_cent(i,j)*dCdy);
-        
-        % Las celdas llenas transfieren masa hacia las mixtas
-        elseif ~es_mixta(C(i,j))
-            if ~es_mixta(cE), cE = C(i,j); end
-            if ~es_mixta(cW), cW = C(i,j); end
-            if ~es_mixta(cN), cN = C(i,j); end
-            if ~es_mixta(cS), cS = C(i,j); end
-
-            dCdx = (cE - cW) / (2*dx);
-            dCdy = (cN - cS) / (2*dy);
-            C_val = C(i,j) - dt * (u_cent(i,j)*dCdx + v_cent(i,j)*dCdy);
+            C_new(i,j) = min(1.0, max(0.0, C_val));
         end
-
-        %C_new(i,j) = min(1.0, max(0.0, C_val));
-        C_new(i,j) = C_val;
     end
 end
 
 plic_c = reconstruccion_PLIC(C_new, Nx, Ny, dx, dy);
-fprintf('Celdas y segmentos rectilineos en t + Delta t\n');
 fprintf('Celda (i,j) |  C_ij  |    mx   |    my   |    a    |     (xm, ym)\n');
 for k = 1:length(plic_c)
     fprintf('   (%d,%d)    |  %4.2f  |  %5.3f  |  %5.3f  |  %5.3f  |  (%5.3f, %5.3f)\n', ...
@@ -288,12 +245,8 @@ for k = 1:length(plic_c)
         plic_c(k).mx, plic_c(k).my, plic_c(k).a_global, ...
         plic_c(k).xm, plic_c(k).ym);
 end
-fprintf('\n');
 
-
-%=======
 % inciso d)
-%=======
 Nm = length(plic_a);
 xm = zeros(Nm, 1);
 ym = zeros(Nm, 1);
@@ -316,14 +269,10 @@ for k = 1:Nm-1
     end
 end
 
-
-%=======
 % inciso e)
-%=======
 xf = [];
 yf = [];
-info_seg = []; % Almacena [tramo k, parámetro u] para derivar en inciso f)
-
+info_seg = [];
 for k = 1:Nm-1
     [p0, p1, p2, p3, u_ini, u_fin] = ventana_cubica(xm, ym, k, Nm);
     if k == 1
@@ -341,8 +290,6 @@ for k = 1:Nm-1
 end
 
 Nf = length(xf);
-
-% Interpolación de velocidad desde malla escalonada (ponderación por área, Clase 24)
 uf = zeros(Nf, 1);
 vf = zeros(Nf, 1);
 for l = 1:Nf
@@ -354,14 +301,10 @@ xf_adv = xf + uf * dt;
 yf_adv = yf + vf * dt;
 
 
-%=======
 % inciso f)
-%=======
 xf_bal = xf_adv;
 yf_bal = yf_adv;
-
 for l = 1:Nf
-    % Ubicar celda mixta (i,j) que contiene al punto (xf_adv(l), yf_adv(l))
     ic = min(Nx, max(1, floor(xf_adv(l) / dx) + 1));
     jc = min(Ny, max(1, floor(yf_adv(l) / dy) + 1));
         
@@ -369,31 +312,16 @@ for l = 1:Nf
     fP_x = -(P_celdas(ii+1, jj) - P_celdas(ii-1, jj)) / (2*dx);
     fP_y = -(P_celdas(ii, jj+1) - P_celdas(ii, jj-1)) / (2*dy);
     
-    % Vectores tangentes unitarios t1 y t2 mediante derivada del polinomio (Hint + Clase 27)
     k_tramo = info_seg(l, 1);
     u_val   = info_seg(l, 2);
     [p0, p1, p2, p3, u_ini, u_fin] = ventana_cubica(xm, ym, k_tramo, Nm);
     
-    du_half = 1/6; % Mitad de sub-segmento entre marcadores refinados
-    
-    %u1 = max(u_ini, u_val - du_half);
-    %u2 = min(u_fin, u_val + du_half);
-    
-    %[tx1, ty1] = deriv_legendre3(p0, p1, p2, p3, u1);
-    %[tx2, ty2] = deriv_legendre3(p0, p1, p2, p3, u2);
-    
+    du_half = 1/6;
     u1 = max(u_ini, u_val - du_half);
+    u2 = min(u_fin, u_val + du_half);
+    
     [tx1, ty1] = deriv_legendre3(p0, p1, p2, p3, u1);
-
-    if abs(u_val - u_fin) < 1e-12 && k_tramo < Nm - 1
-        [p0_n, p1_n, p2_n, p3_n, u_ini_n, ~] = ventana_cubica(xm, ym, k_tramo + 1, Nm);
-        u2 = u_ini_n + du_half;
-        [tx2, ty2] = deriv_legendre3(p0_n, p1_n, p2_n, p3_n, u2);
-    else
-        u2 = min(u_fin, u_val + du_half);
-        [tx2, ty2] = deriv_legendre3(p0, p1, p2, p3, u2);
-    end
-
+    [tx2, ty2] = deriv_legendre3(p0, p1, p2, p3, u2);
     t1 = [tx1, ty1] / norm([tx1, ty1]);
     t2 = [tx2, ty2] / norm([tx2, ty2]);
         
@@ -406,21 +334,9 @@ for l = 1:Nf
 end
 
 
-save('resultados.mat', ...
-    'Nx', 'Ny', 'dx', 'dy', 'Lx', 'Ly', ...   % Parámetros de malla y dominio
-    'C', 'plic_a', ...                        % Inciso a)
-    'P_celdas', 'u_cent', 'v_cent', 'u_new', 'v_new', ...       % Inciso b)
-    'C_new', 'plic_c', ...                    % Inciso c)
-    'x_curva', 'y_curva', 'xm', 'ym', ...     % Inciso d)
-    'xf', 'yf', 'xf_adv', 'yf_adv', ...       % Inciso e)
-    'xf_bal', 'yf_bal');                      % Inciso f)
-fprintf('\nListo.\n');
-
-
 %  FUNCIONES
 
 function segs = reconstruccion_PLIC(C, Nx, Ny, dx, dy)
-    % Extensión con celdas fantasma Neumann
     Ce = zeros(Nx+2, Ny+2);
     Ce(2:Nx+1, 2:Ny+1) = C;
     Ce(1,:) = Ce(2,:); Ce(Nx+2,:) = Ce(Nx+1,:);
@@ -434,10 +350,8 @@ function segs = reconstruccion_PLIC(C, Nx, Ny, dx, dy)
             if c_val > 1e-6 && c_val < 1.0 - 1e-6
                 ii = i + 1;
                 jj = j + 1;
-                mx_raw = -((Ce(ii+1,jj+1) + 2*Ce(ii+1,jj) + Ce(ii+1,jj-1)) - ...
-                           (Ce(ii-1,jj+1) + 2*Ce(ii-1,jj) + Ce(ii-1,jj-1))) / (8*dx);
-                my_raw = -((Ce(ii+1,jj+1) + 2*Ce(ii,jj+1) + Ce(ii-1,jj+1)) - ...
-                           (Ce(ii+1,jj-1) + 2*Ce(ii,jj-1) + Ce(ii-1,jj-1))) / (8*dy);
+                mx_raw = -((Ce(ii+1,jj+1) + 2*Ce(ii+1,jj) + Ce(ii+1,jj-1)) - (Ce(ii-1,jj+1) + 2*Ce(ii-1,jj) + Ce(ii-1,jj-1))) / (8*dx);
+                my_raw = -((Ce(ii+1,jj+1) + 2*Ce(ii,jj+1) + Ce(ii-1,jj+1)) - (Ce(ii+1,jj-1) + 2*Ce(ii,jj-1) + Ce(ii-1,jj-1))) / (8*dy);
                 
                 denom = abs(mx_raw) + abs(my_raw);
                 mx = mx_raw / denom;
@@ -474,15 +388,15 @@ function segs = reconstruccion_PLIC(C, Nx, Ny, dx, dy)
                 pts = [];
                 if abs(my) > 1e-12
                     yL = (a_global - mx*x0) / my;
-                    if yL >= y0 - 1e-9 && yL <= y0 + dy + 1e-9, pts(end+1,:) = [x0, yL]; end %#ok<AGROW>
+                    if yL >= y0 - 1e-9 && yL <= y0 + dy + 1e-9, pts(end+1,:) = [x0, yL]; end
                     yR = (a_global - mx*(x0+dx)) / my;
-                    if yR >= y0 - 1e-9 && yR <= y0 + dy + 1e-9, pts(end+1,:) = [x0+dx, yR]; end %#ok<AGROW>
+                    if yR >= y0 - 1e-9 && yR <= y0 + dy + 1e-9, pts(end+1,:) = [x0+dx, yR]; end
                 end
                 if abs(mx) > 1e-12
                     xB = (a_global - my*y0) / mx;
-                    if xB > x0 + 1e-9 && xB < x0 + dx - 1e-9, pts(end+1,:) = [xB, y0]; end %#ok<AGROW>
+                    if xB > x0 + 1e-9 && xB < x0 + dx - 1e-9, pts(end+1,:) = [xB, y0]; end
                     xT = (a_global - my*(y0+dy)) / mx;
-                    if xT > x0 + 1e-9 && xT < x0 + dx - 1e-9, pts(end+1,:) = [xT, y0+dy]; end %#ok<AGROW>
+                    if xT > x0 + 1e-9 && xT < x0 + dx - 1e-9, pts(end+1,:) = [xT, y0+dy]; end
                 end
                 
                 cnt = cnt + 1;
