@@ -63,7 +63,7 @@ ut = zeros(Nx+1, Ny+2);
 vt = zeros(Nx+2, Ny+1);
 P  = zeros(Nxt, Nyt);
 
-% Condiciones pulentas de borde
+% Condiciones de borde
 u_oeste = [0.3, 0.3, 0.2, 0.2, 0.1, 0.1];
 v_sur   = [0.3, 0.3, 0.2, 0.2, 0.1, 0.1];
 u(1, 2:Ny+1) = u_oeste;
@@ -450,7 +450,7 @@ function [tx, ty] = deriv_legendre3(p0, p1, p2, p3, u)
 end
 
 
-% Ponderaciones por Arae
+% Ponderaciones por area que se calcula por interp2 (equivalentes)
 function u_val = interp_u_staggered(u_grid, xp, yp, Nx, Ny, dx, dy)
     xu = (0:Nx) * dx;
     yu = ((1:Ny+2) - 1.5) * dy;

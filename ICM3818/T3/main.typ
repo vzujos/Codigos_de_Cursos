@@ -515,7 +515,7 @@
 
     Para agregar 2 puntos entre cada punto medio, se evalua cada polinomio de Legendre en tercios del intervalos de $u$ usado ($u = {4/3, 5/3}$ para tramos intermedios, $u = {1/3, 2/3}$, $u={7/3, 8/3}$ para los extremos).
 
-    Junto con los puntos nuevos, se advecta cada punto medio a través de las velocidades en dichos puntos, las que se interpolan con las velocidades de la malla escalonada usando una ponderación por área:
+    Junto con los puntos nuevos, se advecta cada punto medio a través de las velocidades en dichos puntos, las que se interpolan con las velocidades de la malla escalonada usando una ponderación por área (que se calcula con `interp2` en el código que hace lo mismo):
 
     $
     w^((k))_(i,j) (vb(x)^((k))) = d(r_x) d(r_y), quad r_x = (x^((k))-x_i)/(Delta x), quad r_y = (y^((k))-y_j)/(Delta y) \
