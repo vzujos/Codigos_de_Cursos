@@ -4,7 +4,7 @@
 
 #let author = "Oscar Guerrero, Vicente Zúñiga"
 #let correo = "vzj@uc.cl"
-#let titulo = " Proyecto"
+#let titulo = " Proyecto final"
 #let tema = "Simulación del flujo de aire en un bronquiolo con una cavidad alveolar lateral."
 
 

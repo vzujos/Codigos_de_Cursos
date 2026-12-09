@@ -39,19 +39,25 @@ Se considera el flujo de aire a través de un bronquiolo que presenta un alvéol
 Se busca estudiar el comportamiento del flujo de aire en el alveolo, considerando los posibles cambios en la distribución de velocidades, presión y vorticidad, así como la formación de zonas de recirculación en el interior del alvéolo.
 
 #figure(
-  image("assets/im1.jpeg", width: 70%),
-  caption: "Esquema del bronquiolo con 0cavidad alveolar lateral.",
+  image("assets/geometria_continua.png", width: 78%),
+  caption: "Esquema del bronquiolo con cavidad alveolar lateral de ejemplo.",
 )<fig:1>
 
+Se considera el aire como un fluido newtoniano incompresible y se usan las ecuaciones de Navier-Stokes para describir el comportamiento del flujo. El dominio se discretiza con una malla cartesiana bidimensional, usando el método de diferencias finitas. Para las celdas del dominio sólido, se consideran condiciones de velocidad y presión nulas, evitando que participen en la resolución del campo de velocidades del fluido. 
+
+#figure(
+  image("assets/geometria_discretizada.png", width: 78%),
+  caption: "Esquema del sistema de ejemplo discretizado.",
+)<fig:2>
 
 
-Se considera el aire como un fluido newtoniano incompresible y se usan las ecuaciones de Navier-Stokes para describir el comportamiento del flujo.El dominio se discretiza con una malla cartesiana bidimensional, usando el método de diferencias finitas. Para las celdas del dominio sólido, se consideran condiciones de velocidad y presión nulas, evitando que participen en la resolución del campo de velocidades del fluido. 
+#line(length:100%)
 
-Calcular: Campo de presión en el dominio fluido $p(x,y)$, campo vectorial de velocidades $(u, v)$ superpuesto al campo de presión, líneas de corriente del flujo de aire $psi(x,y)$, campo de vorticidad $omega(x,y)$
+/ Calcular: Campo de presión en el dominio fluido $p(x,y)$, campo vectorial de velocidades $(u, v)$ superpuesto al campo de presión, líneas de corriente del flujo de aire $psi(x,y)$, campo de vorticidad $omega(x,y)$
 
-#pagebreak()
+/ Recomendación: El profe recomendó usar el método de chorin para Navier-Stokes. 
 
-El profe recomendó usar el método de chorin para Navier-Stokes. Partir con un sólido rígido, y luego cuando funcione, tratar de hacerlo elástico, y viscoelástico.
+/ Alcance: Partir con un sólido rígido, y luego cuando todo funcione y los gráficos se hayan analizado y tengan sentido, tratar de hacer las paredes elásticas, no antes.
 /*
 #pagebreak()
 

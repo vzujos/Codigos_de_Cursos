@@ -1,5 +1,16 @@
+"""Utilidades para un cascaron esferico hiperelastico sectorial (DOLFINx 0.11+).
+
+El dominio de referencia es un sector azimutal de un cascaron esferico:
+
+    ri < sqrt(x**2 + y**2 + z**2) < ro,
+    0 < atan2(y, x) < 2*pi*fraction,
+    -pi/2 < latitud < pi/2.
+
+El sector se extiende desde el polo sur hasta el polo norte. Sus dos caras
+laterales son planos meridionales que contienen al eje z.
+"""
+
 import gmsh
-import matplotlib.pyplot as plt
 import numpy as np
 from dolfinx import fem
 from dolfinx.io import gmsh as gmshio
@@ -9,6 +20,8 @@ from mpi4py import MPI
 VOLUME_TAG = 1
 INNER_TAG = 11
 OUTER_TAG = 12
+AZIM1_TAG = 21
+AZIM2_TAG = 22
 
 
 def create_spherical_shell_mesh(comm: MPI.Comm, ri: float, ro: float, h: float):
@@ -23,24 +36,24 @@ def create_spherical_shell_mesh(comm: MPI.Comm, ri: float, ro: float, h: float):
         if comm.rank == 0:
             gmsh.model.add("spherical_shell")
 
+            # Generamos esferas concentricas y cortamos
             outer_sphere = gmsh.model.occ.addSphere(0.0, 0.0, 0.0, ro)
             inner_sphere = gmsh.model.occ.addSphere(0.0, 0.0, 0.0, ri)
             cut_result, _ = gmsh.model.occ.cut([(3, outer_sphere)], [(3, inner_sphere)])
             gmsh.model.occ.synchronize()
 
             volumes = [tag for dim, tag in cut_result if dim == 3]
-            volume = volumes[0]
-            gmsh.model.addPhysicalGroup(3, [volume], VOLUME_TAG)
+            gmsh.model.addPhysicalGroup(3, [volumes[0]], VOLUME_TAG)
             gmsh.model.setPhysicalName(3, VOLUME_TAG, "solid_shell")
 
             inner_surfaces: list[int] = []
             outer_surfaces: list[int] = []
-            boundary = gmsh.model.getBoundary([(3, volume)], oriented=False, recursive=False)
+            boundary = gmsh.model.getBoundary([(3, volumes[0])], oriented=False, recursive=False)
             
             for dim, surface in boundary:
                 if dim != 2:
                     continue
-
+                # Se categorizan las superficies por area
                 area = gmsh.model.occ.getMass(2, surface)
                 if abs(area - 4 * np.pi * ri**2) < abs(area - 4 * np.pi * ro**2):
                     inner_surfaces.append(surface)
@@ -62,7 +75,119 @@ def create_spherical_shell_mesh(comm: MPI.Comm, ri: float, ro: float, h: float):
             gmsh.option.setNumber("Mesh.Algorithm3D", 1)
             gmsh.model.mesh.generate(3)
 
-        # model_to_mesh distribuye la malla creada en el rank 0.
+        mesh_data = gmshio.model_to_mesh(gmsh.model, comm, rank=0, gdim=3)
+    finally:
+        gmsh.finalize()
+
+    if mesh_data.facet_tags is None:
+        raise RuntimeError("Gmsh no entrego facet_tags. Verifica los grupos fisicos 2D.")
+
+    return mesh_data.mesh, mesh_data.facet_tags
+
+
+def create_spherical_shell_sector_mesh(comm: MPI.Comm, ri: float, ro: float, azim: float, h: float):
+    def _angular_distance(a: float, b: float) -> float:
+        """Distancia angular absoluta en [-pi, pi]."""
+        return abs((a - b + np.pi) % (2.0 * np.pi) - np.pi)
+
+    if not (0.0 < ri < ro):
+        raise ValueError("Se requiere 0 < RI < RO.")
+
+    gmsh.initialize()
+    try:
+        gmsh.option.setNumber("General.Terminal", 0)
+
+        if comm.rank == 0:
+            gmsh.model.add("spherical_sector_shell")
+
+            # Generamos esferas concentricas de apertura=azim y cortamos
+            outer_sphere = gmsh.model.occ.addSphere(0.0, 0.0, 0.0, ro, angle3=azim)
+            inner_sphere = gmsh.model.occ.addSphere(0.0, 0.0, 0.0, ri, angle3=azim)
+            cut_result, _ = gmsh.model.occ.cut([(3, outer_sphere)], [(3, inner_sphere)])
+            gmsh.model.occ.synchronize()
+
+            volumes = [tag for dim, tag in cut_result if dim == 3]
+            gmsh.model.addPhysicalGroup(3, [volumes[0]], VOLUME_TAG)
+            gmsh.model.setPhysicalName(3, VOLUME_TAG, "solid_shell")
+
+            inner_surfaces: list[int] = []
+            outer_surfaces: list[int] = []
+            azim1_surfaces: list[int] = []
+            azim2_surfaces: list[int] = []
+            
+            # Areas analiticas de las cuatro caras del sector:
+            # A_esfera = 2*Delta_phi*r**2; A_meridiana = pi/2*(ro**2-ri**2).
+            area_inner_expected = 2 * azim * ri**2
+            area_outer_expected = 2 * azim * ro**2
+            area_plane_expected = np.pi * (ro**2 - ri**2) / 2
+
+            boundary = gmsh.model.getBoundary([(3, volumes[0])], oriented=False, recursive=False)
+
+            for dim, surface in boundary:
+                if dim != 2:
+                    continue
+                # Se categorizan las superficies por area
+                area = gmsh.model.occ.getMass(2, surface)
+                cx, cy, _ = gmsh.model.occ.getCenterOfMass(2, surface)
+                surface_type = gmsh.model.getType(2, surface).lower()
+
+                # Las caras laterales son planas. Su centroide esta en el
+                # mismo plano meridional, por lo que su angulo identifica el
+                # extremo azimutal correspondiente.
+                if "plane" in surface_type:
+                    centroid_phi = float(np.arctan2(cy, cx))
+                    d0 = _angular_distance(centroid_phi, 0)
+                    d1 = _angular_distance(centroid_phi, azim)
+                    if min(d0, d1) > 1.0e-5:
+                        raise RuntimeError("Se encontro una cara plana que no coincide con ninguno de los dos planos meridionales.")
+                    if d0 <= d1:
+                        azim1_surfaces.append(surface)
+                    else:
+                        azim2_surfaces.append(surface)
+                    continue
+
+                # Las dos caras curvas se distinguen por sus areas exactas.
+                # El area de las caras planas se usa como diagnostico si Gmsh
+                # devuelve un tipo geometrico inesperado.
+                err_inner = abs(area - area_inner_expected) / area_inner_expected
+                err_outer = abs(area - area_outer_expected) / area_outer_expected
+                err_plane = abs(area - area_plane_expected) / area_plane_expected
+                if min(err_inner, err_outer) <= 1.0e-4:
+                    if err_inner <= err_outer:
+                        inner_surfaces.append(surface)
+                    else:
+                        outer_surfaces.append(surface)
+                    continue
+
+                if err_plane <= 1.0e-4:
+                    centroid_phi = float(np.arctan2(cy, cx))
+                    d0 = _angular_distance(centroid_phi, 0)
+                    d1 = _angular_distance(centroid_phi, azim)
+                    if d0 <= d1:
+                        azim1_surfaces.append(surface)
+                    else:
+                        azim2_surfaces.append(surface)
+                    continue
+
+                raise RuntimeError(f"No se pudo clasificar una cara del gajo: tipo={surface_type}, area={area:.8e}.")
+
+            if not (inner_surfaces and outer_surfaces and azim1_surfaces and azim2_surfaces):
+                raise RuntimeError("No fue posible identificar las superficies interna, externa y las dos caras meridionales del gajo.")
+
+            for tag, surfaces, name in (
+                (INNER_TAG, inner_surfaces, "inner_surface"),
+                (OUTER_TAG, outer_surfaces, "outer_surface"),
+                (AZIM1_TAG, azim1_surfaces, "azim1_surface"),
+                (AZIM2_TAG, azim2_surfaces, "azim2_surface"),
+            ):
+                gmsh.model.addPhysicalGroup(2, surfaces, tag)
+                gmsh.model.setPhysicalName(2, tag, name)
+
+            gmsh.option.setNumber("Mesh.MeshSizeMin", h)
+            gmsh.option.setNumber("Mesh.MeshSizeMax", h)
+            gmsh.option.setNumber("Mesh.Algorithm3D", 1)
+            gmsh.model.mesh.generate(3)
+
         mesh_data = gmshio.model_to_mesh(gmsh.model, comm, rank=0, gdim=3)
     finally:
         gmsh.finalize()
@@ -77,78 +202,3 @@ def global_integral(mesh, expression) -> float:
     """Integra expression sobre el dominio, sumando todos los procesos MPI."""
     local_value = fem.assemble_scalar(fem.form(expression))
     return float(mesh.comm.allreduce(local_value, op=MPI.SUM))
-
-
-def plot_jacobian(pressures, MU, mean_J_values, rms_J_values, OUTPUT_DIR):
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.2, 6.5), sharex=True, constrained_layout=True)
-    pressure_ratio = pressures / MU
-
-    ax1.plot(pressure_ratio, np.array(mean_J_values)-1, "o-", label=r"$\overline{J}-1$")
-    ax1.axhline(0.0, color="black", linestyle="--", linewidth=1.0, label=r"$J-1=0$")
-    ax1.set_ylabel(r"Promedio volumetrico $\overline{J}-1$")
-    ax1.grid(True, alpha=0.3)
-    ax1.legend()
-
-    ax2.plot(pressure_ratio, rms_J_values, "s-", label=r"Error RMS((J-1))")
-    ax2.set_xlabel(r"Presion interna impuesta $p_i/\mu$ [-]")
-    ax2.set_ylabel(r"Error RMS de J-1")
-    ax2.grid(True, which="both", alpha=0.3)
-    ax2.legend()
-
-    fig.suptitle("Incompresibilidad del cascaron")
-    fig.savefig(OUTPUT_DIR / "jacobiano_vs_presion.png", dpi=220)
-    plt.close(fig)
-
-    print("\nResultados escritos en:", OUTPUT_DIR.resolve())
-    print("  - jacobiano_vs_presion.png")
-
-
-def plot_P_V(pressures, inner_volumes, mu_val, ri, ro, p_ext, output_dir):
-    """Grafica la presion interna frente al volumen interior del cascaron."""
-    fig, ax = plt.subplots(figsize=(7.2, 5.2), constrained_layout=True)
-    PaCMH2O = 98.066  # Pa por cmH2O
-
-    # Curva analitica exacta en la rama estable (hasta el punto limite o P_INT_MAX)
-    lam_grid = np.linspace(1.0, 2.5, 4000)
-    lam_o_grid = (1.0 + (ri / ro) ** 3 * (lam_grid**3 - 1.0)) ** (1.0 / 3.0)
-    p_ana_full = p_ext + mu_val * (2.0 / lam_o_grid + 0.5 / lam_o_grid**4 - 2.0 / lam_grid - 0.5 / lam_grid**4)
-    idx_peak = int(np.argmax(p_ana_full))
-    p_branch = p_ana_full[: idx_peak + 1]
-    lam_branch = lam_grid[: idx_peak + 1]
-
-    p_max = float(np.max(pressures))
-    if p_max <= p_branch[-1]:
-        lam_max = float(np.interp(p_max, p_branch, lam_branch))
-        lam_plot = np.linspace(1.0, lam_max, 300)
-    else:
-        lam_plot = lam_branch
-
-    lam_o_plot = (1.0 + (ri / ro) ** 3 * (lam_plot**3 - 1.0)) ** (1.0 / 3.0)
-    p_ana_plot = p_ext + mu_val * (2.0 / lam_o_plot + 0.5 / lam_o_plot**4 - 2.0 / lam_plot - 0.5 / lam_plot**4)
-
-    numerical_c = np.cbrt(inner_volumes / ((4/3) * np.pi * ri**3))
-    ax.plot(lam_plot, (p_ana_plot - p_ext) / PaCMH2O, "--", color="black", linewidth=1.4, label="Solucion analitica")
-    ax.plot(numerical_c, (pressures - p_ext) / PaCMH2O, "o-", linewidth=1.8, markersize=5.5, label="FEM")
-
-    ax_top = ax.secondary_xaxis("top", (
-        lambda C: 4/3 * np.pi * (C * ri) ** 3 * 1e9,
-        lambda V: np.cbrt(V * 1e-9 / (4/3 * np.pi)) / ri,
-    ))
-    
-    ax_right = ax.secondary_yaxis("right", (
-        lambda p: p * PaCMH2O / mu_val, 
-        lambda pmu: pmu * mu_val / PaCMH2O
-    ))
-
-    ax.set_xlabel(r"Estiramiento interno $C = r_i/R_i$ [-]")
-    ax.set_ylabel(r"Presion interna $p_i-p_{ext}$ [cmH$_2$O]")
-    ax_top.set_xlabel(r"Volumen interior $V_{int}$ [$\mu$L]")
-    ax_right.set_ylabel(r"Presión interna $\Delta p /\mu$ [-]")
-
-    ax.grid(True, alpha=0.3)
-    ax.legend()
-
-    fig.savefig(output_dir / "presion_vs_volumen_interior.png", dpi=220)
-    plt.close(fig)
-
-    print("  - presion_vs_volumen_interior.png")

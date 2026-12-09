@@ -1,0 +1,50 @@
+# Cascaron esferico hiperelastico: version refactorizada
+
+El proyecto conserva dos formulaciones independientes para el mismo problema:
+
+- `main.py`: cascaron esferico completo con restricciones integrales para eliminar traslaciones y rotaciones rigidas.
+- `main_gajo.py`: gajo azimutal con simetria impuesta en las dos caras meridionales y un grado de libertad fijado para eliminar la traslacion axial.
+
+## Estructura
+
+```text
+cascaron_refactor/
+├── main.py
+├── main_gajo.py
+├── config.py
+├── mechanics.py
+├── simulation.py
+├── utils.py
+├── plotting.py
+└── formulations/
+    ├── __init__.py
+    ├── full_shell.py
+    └── sector.py
+```
+
+- `config.py`: parametros y opciones PETSc comunes.
+- `mechanics.py`: cinematica, ley neo-Hookeana, presiones seguidoras, restriccion de incomprensibilidad y construccion del problema no lineal.
+- `formulations/full_shell.py`: espacios mixtos y restricciones integrales del cascaron completo.
+- `formulations/sector.py`: transformacion del desplazamiento, condiciones de simetria y recentrado del campo exportado.
+- `simulation.py`: continuacion en presion, calculo de metricas, exportacion XDMF y llamadas a los graficos.
+- `utils.py`: generacion de mallas Gmsh e integracion global MPI.
+- `plotting.py`: graficos basicos de diagnostico y presion-volumen.
+
+## Ejecucion
+
+Desde este directorio, en un entorno que tenga DOLFINx 0.11+, Gmsh, Basix, UFL, mpi4py, petsc4py, MUMPS, NumPy y Matplotlib:
+
+```bash
+python main.py
+python main_gajo.py
+```
+
+Para ejecutar con MPI, por ejemplo:
+
+```bash
+mpirun -n 4 python main.py
+mpirun -n 4 python main_gajo.py
+```
+
+Los resultados se guardan por defecto en `resultados/`. Los parametros se modifican en las instancias de `SimulationConfig` y `SectorConfig` de cada punto de entrada.
+

@@ -14,20 +14,18 @@ from pathlib import Path
 
 import basix.ufl
 import dolfinx.fem.petsc
-import matplotlib.pyplot as plt
 import numpy as np
 import ufl
 from dolfinx import default_real_type, default_scalar_type, fem, io
 from mpi4py import MPI
 from petsc4py import PETSc
 
+from plotting import plot_jacobian, plot_P_V
 from utils import (
     INNER_TAG,
     OUTER_TAG,
     create_spherical_shell_mesh,
     global_integral,
-    plot_jacobian,
-    plot_P_V,
 )
 
 # PARAMS
@@ -37,12 +35,13 @@ MU = 10.33e3            # modulo de corte neo-Hookeano [Pa]
 P_EXT = 0.0             # presion externa fija [Pa]
 P_g_max = 23 * 98.066   # presion interna maxima [Pa]
 
+B = [0, 0, -9.81]  # gravedad [m/s^2]
 N_LOAD_STEPS = 10
 
 # Tamaño de elemento. Para resultados cuantitativos, hacer estudio de malla.
 MESH_SIZE = 1.8e-5      # [m]; intentar >= 3 elementos a traves del espesor
 
-OUTPUT_DIR = Path("resultados_cascaron")
+OUTPUT_DIR = Path("resultados")
 OUTPUT_DIR.mkdir(exist_ok=True)
 xdmf_path = OUTPUT_DIR / "solution.xdmf"
 
@@ -53,6 +52,12 @@ def main():
     comm = MPI.COMM_WORLD
 
     mesh, facet_tags = create_spherical_shell_mesh(comm, RI, RO, MESH_SIZE)
+
+    tdim = mesh.topology.dim
+    n_cells = mesh.topology.index_map(tdim).size_global
+    n_vertices = mesh.geometry.index_map().size_global
+    if comm.rank == 0:
+        print(f"Malla: {n_cells} tetraedros, {n_vertices} vertices")
 
     # Taylor-Hood: desplazamiento vectorial P2 y multiplicador de presion P1.
     V = fem.functionspace(mesh, ("Lagrange", 2, (3,)))
@@ -112,10 +117,11 @@ def main():
         ufl.inner(P, ufl.grad(v)) * dx
         + p_inner * ufl.dot(cofF * N, v) * ds(INNER_TAG)
         + p_outer * ufl.dot(cofF * N, v) * ds(OUTER_TAG)
-        # Gauge de traslaciones y rotaciones (no restringe un campo radial).
-        + ufl.dot(lam_t, v) * dx
-        + ufl.dot(lam_r, ufl.cross(X, v)) * dx
     )
+    R_u += (
+        ufl.dot(lam_t, v) * dx
+        + ufl.dot(lam_r, ufl.cross(X, v)) * dx
+        )
 
     # Restriccion local de incomprensibilidad: J=1 en sentido mixto.
     R_p = -q * (J - 1.0) * dx
@@ -163,7 +169,7 @@ def main():
     # Por el teorema de la divergencia sobre la cavidad deformada y la formula de
     # Nanson (N apunta hacia la cavidad por ser normal saliente del solido):
     # V_int = (1/3) int x . n_cav da = -(1/3) int (X + u) . (cof(F)*N) dA.
-    inner_volume_form = -(1.0 / 3.0) * ufl.dot(X + u, cofF * N) * ds(INNER_TAG)
+    inner_volume_form = -(1/3) * ufl.dot(X + u, cofF * N) * ds(INNER_TAG)
 
     pressures = np.linspace(P_EXT, P_g_max, N_LOAD_STEPS)
     mean_J_values: list[float] = []
@@ -211,17 +217,16 @@ def main():
             if comm.rank == 0:
                 print(
                     f"Paso {k:02d}/{len(pressures)} | "
-                    f"p_i={pressure_value:10.4f} Pa | "
-                    f"p_i/mu={pressure_value / MU:7.4f} | "
-                    f"V_int={inner_volume:.4e} m^3 | "
+                    f"p_i={pressure_value/98.066:10.3f} cmH2O | "
+                    f"V_int={inner_volume*1e9:.3e} muL | "
                     f"media(J)={mean_J:.10f} | "
                     f"RMS(J-1)={rms_J:.3e} | Newton={n_iter}"
                 )
 
-    # 5. Guardar resultados y graficar jacobiano y presion vs. volumen interior
+    # Guardar resultados y graficar jacobiano y presion vs. volumen interior
     if comm.rank == 0:
-        plot_jacobian(pressures, MU, mean_J_values, rms_J_values, OUTPUT_DIR)
-        plot_P_V(pressures, np.array(inner_volumes), MU, RI, RO, P_EXT, OUTPUT_DIR)
+        plot_jacobian(pressures, MU, mean_J_values, rms_J_values, OUTPUT_DIR, "curva_P_J.png")
+        plot_P_V(pressures, np.array(inner_volumes), MU, RI, RO, P_EXT, OUTPUT_DIR, "curva_P_Vint.png")
         
 
 if __name__ == "__main__":
