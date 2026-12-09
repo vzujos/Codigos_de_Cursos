@@ -1,4 +1,4 @@
-# Cascaron esferico hiperelastico: version refactorizada
+# Cascaron esferico hiperelastico: version intento de incluir el fluido
 
 El proyecto conserva dos formulaciones independientes para el mismo problema:
 
@@ -47,3 +47,7 @@ mpirun -n 4 python main_gajo.py
 ```
 
 Los resultados se guardan por defecto en `resultados/`. Los parametros se modifican en las instancias de `SimulationConfig` y `SectorConfig` de cada punto de entrada.
+
+## Estado actual
+
+Actualmente (9-12-2026 10:53), el proyecto es una copia de la versión del cascarón vacio con gravedad, donde se agregó Intentos/ con códigos que intentaron incorporar el efecto del fluido.
