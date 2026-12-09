@@ -13,8 +13,10 @@ class SimulationConfig:
     ri: float = 100e-6
     ro: float = 100e-6 + 20e-6
     mu: float = 10.33e3
+    rho: float = 1.1e3
     p_ext: float = 0.0
-    p_g_max: float = 23 * 98.066
+    p_g_max: float = 23 * 98.066 # La presion maxima esta definida segun el grafico de main.ipynb, asumiendo que se deforma radialmente. hasta ahora funciona
+    B: tuple = (0.0, 0.0, -9.81)
     n_load_steps: int = 10
     mesh_size: float = 1.8e-5
     output_dir: Path = Path("resultados")
@@ -25,8 +27,6 @@ class SimulationConfig:
 
         if not (0.0 < self.ri < self.ro):
             raise ValueError("Se requiere 0 < ri < ro.")
-        if self.mu <= 0.0:
-            raise ValueError("El modulo de corte mu debe ser positivo.")
         if self.p_g_max < self.p_ext:
             raise ValueError("p_g_max debe ser mayor o igual que p_ext.")
         if self.n_load_steps < 2:
@@ -56,7 +56,7 @@ class SimulationConfig:
 class SectorConfig(SimulationConfig):
     """Configuracion adicional para el modelo de gajo."""
 
-    sector_fraction: float = 1.0 / 16.0
+    sector_fraction: float = 1/16
 
     def __post_init__(self) -> None:
         super().__post_init__()

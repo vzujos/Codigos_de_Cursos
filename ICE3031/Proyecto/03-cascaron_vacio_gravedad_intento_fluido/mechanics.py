@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 import dolfinx.fem.petsc
+import numpy as np
 import ufl
-from dolfinx import fem
+from dolfinx import default_scalar_type, fem
 
 from config import SimulationConfig
 from utils import INNER_TAG, OUTER_TAG
@@ -40,8 +42,10 @@ def build_mechanical_forms(
     q: Any,
     p_s: fem.Function,
     mu: fem.Constant,
+    rho: fem.Constant,
     p_inner: fem.Constant,
     p_outer: fem.Constant,
+    B: tuple[float, float, float],
     facet_tags: Any,
     quadrature_degree: int = 5,
 ) -> MechanicalForms:
@@ -66,6 +70,8 @@ def build_mechanical_forms(
     dx = ufl.Measure("dx", domain=mesh, metadata=metadata)
     ds = ufl.Measure("ds", domain=mesh, subdomain_data=facet_tags, metadata=metadata)
 
+    body_force = fem.Constant(mesh, default_scalar_type(rho) * np.asarray(B, dtype=default_scalar_type))
+
     # La presion compresiva tiene traccion actual -p*n. Aplicando Nanson,
     # la contribucion nominal se incorpora con signo positivo al residuo.
     R_u = (
@@ -73,11 +79,13 @@ def build_mechanical_forms(
         + p_inner * ufl.dot(cofF * N, v) * ds(INNER_TAG)
         + p_outer * ufl.dot(cofF * N, v) * ds(OUTER_TAG)
     )
+    R_u -= ufl.dot(body_force, v) * dx
+
     R_p = -q * (J - 1.0) * dx
 
     # V_int = -(1/3) int_(superficie interna de referencia)
     #                 (X+u) . (cof(F) N) dA.
-    inner_volume_form = -(1.0 / 3.0) * ufl.dot(X + u, cofF * N) * ds(INNER_TAG)
+    inner_volume_form = -(1/3) * ufl.dot(X + u, cofF * N) * ds(INNER_TAG)
 
     return MechanicalForms(
         R_u=R_u,

@@ -47,4 +47,3 @@ mpirun -n 4 python main_gajo.py
 ```
 
 Los resultados se guardan por defecto en `resultados/`. Los parametros se modifican en las instancias de `SimulationConfig` y `SectorConfig` de cada punto de entrada.
-

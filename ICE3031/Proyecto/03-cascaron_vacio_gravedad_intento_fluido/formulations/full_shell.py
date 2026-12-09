@@ -55,6 +55,7 @@ def build_full_shell_problem(config: SimulationConfig) -> SimulationCase:
         function.x.scatter_forward()
 
     mu = fem.Constant(mesh, default_scalar_type(config.mu))
+    rho = fem.Constant(mesh, default_scalar_type(config.rho))
     p_inner = fem.Constant(mesh, default_scalar_type(config.p_ext))
     p_outer = fem.Constant(mesh, default_scalar_type(config.p_ext))
 
@@ -65,8 +66,10 @@ def build_full_shell_problem(config: SimulationConfig) -> SimulationCase:
         q=q,
         p_s=p_s,
         mu=mu,
+        rho=rho,
         p_inner=p_inner,
         p_outer=p_outer,
+        B=config.B,
         facet_tags=facet_tags,
         quadrature_degree=config.quadrature_degree,
     )
