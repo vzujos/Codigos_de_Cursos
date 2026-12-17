@@ -1,0 +1,51 @@
+Info    : Increasing process stack size (8192 kB < 16 MB)
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 751.84 Pa at 25% fill
+Initial traction scale 0.00
+Initial traction scale 0.05
+Initial traction scale 0.10
+Initial traction scale 0.15
+Initial traction scale 0.20
+Initial traction scale 0.25
+Initial traction scale 0.30
+Initial traction scale 0.35
+Initial traction scale 0.40
+Initial traction scale 0.45
+Initial traction scale 0.50
+Initial traction scale 0.55
+Initial traction scale 0.60
+Initial traction scale 0.65
+Initial traction scale 0.70
+Initial traction scale 0.75
+Initial traction scale 0.80
+Initial traction scale 0.85
+Initial traction scale 0.90
+Initial traction scale 0.95
+Initial traction scale 1.00
+meniscus 78.42206164311483 -1.7700762337918913e-05 9.5279326758195785e-05
+recenter -5.6714778184828035e-07
+{'pressure_pa': 751.8393333333333, 'cavity_m3': 3.556515260412623e-12, 'mean_J': 1.0000000000000044, 'rms_J_error': 0.02241922022449281, 'liquid_pressure_pa': 78.42206164311483}
+Solving 1002.45 Pa at 25% fill
+meniscus 370.39166433830519 -2.0399092677760264e-05 9.6572993977958789e-05
+recenter -4.1202947373511958e-07
+{'pressure_pa': 1002.4524444444445, 'cavity_m3': 3.7139653930213106e-12, 'mean_J': 1.0000000000000098, 'rms_J_error': 0.021115514058414067, 'liquid_pressure_pa': 370.3916643383052}
+Solving 1253.07 Pa at 25% fill
+meniscus 668.59709248602428 -2.3653760616004258e-05 9.7983100453291681e-05
+recenter -5.1196983470653599e-07
+{'pressure_pa': 1253.0655555555556, 'cavity_m3': 3.8886618917249276e-12, 'mean_J': 1.000000000000013, 'rms_J_error': 0.021125844566799785, 'liquid_pressure_pa': 668.5970924860243}
+Solving 1503.68 Pa at 25% fill
+meniscus 962.02970805418374 -2.6644414413808246e-05 9.952534298050937e-05
+recenter -3.3391271778256369e-07
+{'pressure_pa': 1503.6786666666667, 'cavity_m3': 4.083978726464878e-12, 'mean_J': 1.000000000000018, 'rms_J_error': 0.021532663486319655, 'liquid_pressure_pa': 962.0297080541837}
+Solving 1754.29 Pa at 25% fill
+meniscus 1249.960462025075 -2.9316104796400689e-05 0.00010123528699545425
+recenter 1.9371994222264022e-07
+{'pressure_pa': 1754.291777777778, 'cavity_m3': 4.305808352795093e-12, 'mean_J': 1.00000000000002, 'rms_J_error': 0.021588190167923366, 'liquid_pressure_pa': 1249.960462025075}
+Solving 2004.90 Pa at 25% fill
+meniscus 1537.4731819600884 -3.2070760336381159e-05 0.00010317615162207559
+recenter 8.9344272096898224e-07
+{'pressure_pa': 2004.904888888889, 'cavity_m3': 4.564646038303011e-12, 'mean_J': 1.00000000000002, 'rms_J_error': 0.020486075863106776, 'liquid_pressure_pa': 1537.4731819600884}
+Solving 2255.52 Pa at 25% fill
+meniscus 1835.1045041166342 -3.5784783565780966e-05 0.00010545407834969321
+recenter 1.3135464188242988e-06
+{'pressure_pa': 2255.518, 'cavity_m3': 4.879699205894855e-12, 'mean_J': 1.0000000000000213, 'rms_J_error': 0.017942929175725774, 'liquid_pressure_pa': 1835.1045041166342}

@@ -1,0 +1,88 @@
+started=2026-12-10T18:12:31,495921205-03:00
+Info    : Increasing process stack size (8192 kB < 16 MB)
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 2255.52 Pa at 85% fill
+traction scale accepted 0.06
+traction scale accepted 0.12
+traction scale accepted 0.18
+traction scale accepted 0.24
+traction scale accepted 0.3
+traction scale accepted 0.36
+traction scale accepted 0.42
+traction scale accepted 0.48
+traction scale accepted 0.54
+traction scale accepted 0.6
+traction scale accepted 0.66
+traction scale accepted 0.72
+traction scale accepted 0.78
+traction scale accepted 0.84
+traction scale accepted 0.9
+traction scale accepted 0.96
+traction scale accepted 1
+liquid fill accepted 0.27
+liquid fill accepted 0.29
+liquid fill accepted 0.31
+liquid fill accepted 0.33
+liquid fill accepted 0.35
+liquid fill accepted 0.37
+liquid fill accepted 0.39
+liquid fill accepted 0.41
+liquid fill accepted 0.43
+liquid fill accepted 0.45
+liquid fill accepted 0.47
+liquid fill accepted 0.49
+liquid fill accepted 0.51
+liquid fill accepted 0.53
+liquid fill accepted 0.55
+liquid fill accepted 0.57
+liquid fill accepted 0.59
+liquid fill accepted 0.61
+liquid fill accepted 0.63
+liquid fill accepted 0.65
+liquid fill accepted 0.67
+liquid fill accepted 0.69
+liquid fill accepted 0.71
+liquid fill accepted 0.73
+liquid fill retry from 0.73; trial 0.75; step 0.01; error code 91
+[0] SNESSolve() at ./src/snes/interface/snes.c:4652
+[0] SNESSolve_NEWTONLS() at ./src/snes/impls/ls/ls.c:252
+[0] SNESSolve has not converged due to DIVERGED_LINE_SEARCH. Suggest running with -snes_linesearch_monitor
+liquid fill retry from 0.73; trial 0.74; step 0.005; No convergio el acoplamiento solido-fluido.
+liquid fill accepted 0.735
+liquid fill retry from 0.735; trial 0.742; step 0.0035; No convergio el acoplamiento solido-fluido.
+liquid fill accepted 0.7385
+liquid fill retry from 0.7385; trial 0.7434; step 0.00245; No convergio el acoplamiento solido-fluido.
+liquid fill retry from 0.7385; trial 0.74095; step 0.001225; No convergio el acoplamiento solido-fluido.
+liquid fill accepted 0.739725
+liquid fill retry from 0.739725; trial 0.74144; step 0.0008575; No convergio el acoplamiento solido-fluido.
+liquid fill accepted 0.7405825
+liquid fill retry from 0.7405825; trial 0.741783; step 0.00060025; No convergio el acoplamiento solido-fluido.
+liquid fill accepted 0.74118275
+liquid fill retry from 0.74118275; trial 0.7420231; step 0.000420175; No convergio el acoplamiento solido-fluido.
+liquid fill retry from 0.74118275; trial 0.74160293; step 0.0002100875; No convergio el acoplamiento solido-fluido.
+liquid fill accepted 0.74139284
+liquid fill accepted 0.74168696
+liquid fill retry from 0.74168696; trial 0.74209873; step 0.00020588575; No convergio el acoplamiento solido-fluido.
+liquid fill accepted 0.74189285
+liquid fill retry from 0.74189285; trial 0.74218109; step 0.00014412002; No convergio el acoplamiento solido-fluido.
+SNES reason=2 iterations=1 residual=8.94634e-17
+Traceback (most recent call last):
+  File "/var/tmp/cascarones-debug.dtXn77/fill-fraction-source/fluid.py", line 131, in advance
+    converge_coupling(problem,sync_solution)
+  File "/var/tmp/cascarones-debug.dtXn77/fill-fraction-source/fluid.py", line 200, in converge_coupling
+    raise RuntimeError("No convergio el acoplamiento solido-fluido.")
+RuntimeError: No convergio el acoplamiento solido-fluido.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/c/Users/bherr/Documents/Codex/2026-12-10/i-want/work/inflation_replay.py", line 38, in <module>
+    case.solve_load(float(pressure))
+  File "/var/tmp/cascarones-debug.dtXn77/fill-fraction-source/formulations/sector.py", line 237, in solve_load
+    fluid_coupling.solve_load(problem, pressure_value, sync_solution)
+  File "/var/tmp/cascarones-debug.dtXn77/fill-fraction-source/fluid.py", line 157, in solve_load
+    advance(problem,sync_solution,active_fill,fluid_fraction,0.02,0.00015,"liquid fill")
+  File "/var/tmp/cascarones-debug.dtXn77/fill-fraction-source/fluid.py", line 141, in advance
+    raise RuntimeError(f"{label} stalled at {old:.8g} moving toward {target:.8g}") from error
+RuntimeError: liquid fill stalled at 0.74189285 moving toward 0.85
+finished=2026-12-10T18:15:08,990844725-03:00 exit=1

@@ -1,0 +1,34 @@
+started=2026-12-10T18:06:31,252833449-03:00
+Info    : Increasing process stack size (8192 kB < 16 MB)
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 0.00 Pa at 0% fill
+recenter -3.0134485450818245e-07
+{'pressure_pa': 0.0, 'cavity_m3': 4.144800852093328e-12, 'mean_J': 1.0000001744815443, 'rms_J_error': 0.0003032754243520139, 'liquid_pressure_pa': nan}
+Solving 250.61 Pa at 0% fill
+recenter -1.3198505853160209e-06
+{'pressure_pa': 250.61311111111112, 'cavity_m3': 4.335147398852523e-12, 'mean_J': 0.9999999917031634, 'rms_J_error': 0.000606715645469225, 'liquid_pressure_pa': nan}
+Solving 501.23 Pa at 0% fill
+recenter -2.4776793986525576e-06
+{'pressure_pa': 501.22622222222225, 'cavity_m3': 4.553634450383288e-12, 'mean_J': 0.9999999765600376, 'rms_J_error': 0.0010883480496748674, 'liquid_pressure_pa': nan}
+Solving 751.84 Pa at 0% fill
+recenter -3.8083172515763784e-06
+{'pressure_pa': 751.8393333333333, 'cavity_m3': 4.808584191153569e-12, 'mean_J': 0.9999999413762563, 'rms_J_error': 0.0015910373191737018, 'liquid_pressure_pa': nan}
+Solving 1002.45 Pa at 0% fill
+recenter -5.3633824011885413e-06
+{'pressure_pa': 1002.4524444444445, 'cavity_m3': 5.1124857293991066e-12, 'mean_J': 0.9999998535243285, 'rms_J_error': 0.0021019409774117753, 'liquid_pressure_pa': nan}
+Solving 1253.07 Pa at 0% fill
+recenter -7.2244332664812282e-06
+{'pressure_pa': 1253.0655555555556, 'cavity_m3': 5.485305709866549e-12, 'mean_J': 0.9999996093909294, 'rms_J_error': 0.00262313717126834, 'liquid_pressure_pa': nan}
+Solving 1503.68 Pa at 0% fill
+recenter -9.5309885878981396e-06
+{'pressure_pa': 1503.6786666666667, 'cavity_m3': 5.961923990396941e-12, 'mean_J': 0.9999988100173712, 'rms_J_error': 0.0031630453665609094, 'liquid_pressure_pa': nan}
+Solving 1754.29 Pa at 0% fill
+recenter -1.2554455491172385e-05
+{'pressure_pa': 1754.291777777778, 'cavity_m3': 6.6121133788882195e-12, 'mean_J': 1.0000000000008848, 'rms_J_error': 0.0037403201377199076, 'liquid_pressure_pa': nan}
+Solving 2004.90 Pa at 0% fill
+recenter -1.695705757751715e-05
+{'pressure_pa': 2004.904888888889, 'cavity_m3': 7.612546216169206e-12, 'mean_J': 0.9999999994402979, 'rms_J_error': 0.004403820107440312, 'liquid_pressure_pa': nan}
+Solving 2255.52 Pa at 0% fill
+recenter -2.5658752714339579e-05
+{'pressure_pa': 2255.518, 'cavity_m3': 9.78629044853627e-12, 'mean_J': 0.999999999962344, 'rms_J_error': 0.005388830737644983, 'liquid_pressure_pa': nan}
+finished=2026-12-10T18:06:34,308128725-03:00 exit=0

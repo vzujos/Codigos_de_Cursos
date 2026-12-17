@@ -1,0 +1,23 @@
+Info    : Increasing process stack size (8192 kB < 16 MB)
+Malla: fraccion=1/16, 748 tetraedros, 302 vertices
+Solving 2255.52 Pa at 25% fill
+traction scale accepted 0.06
+traction scale accepted 0.12
+traction scale accepted 0.18
+traction scale accepted 0.24
+traction scale accepted 0.3
+traction scale accepted 0.36
+traction scale accepted 0.42
+traction scale accepted 0.48
+traction scale accepted 0.54
+traction scale accepted 0.6
+traction scale accepted 0.66
+traction scale accepted 0.72
+traction scale accepted 0.78
+traction scale accepted 0.84
+traction scale accepted 0.9
+traction scale accepted 0.96
+traction scale accepted 1
+meniscus 1849.4197811036888 -3.6937364248501081e-05 0.0001057366376980648
+recenter 9.7638785573875564e-07
+{'pressure_pa': 2255.518, 'cavity_m3': 4.919255909457671e-12, 'mean_J': 1.0000000000000082, 'rms_J_error': 0.008917666755125463, 'liquid_pressure_pa': 1849.4197811036888}
