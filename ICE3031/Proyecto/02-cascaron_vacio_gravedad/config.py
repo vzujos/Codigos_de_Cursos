@@ -17,6 +17,9 @@ class SimulationConfig:
     p_ext: float = 0.0
     p_g_max: float = 23 * 98.066 # La presion maxima esta definida segun el grafico de main.ipynb, asumiendo que se deforma radialmente. hasta ahora funciona
     B: tuple = (0.0, 0.0, -9.81)
+
+    sector_fraction: float = 1/16
+
     n_load_steps: int = 10
     mesh_size: float = 1.8e-5
     output_dir: Path = Path("resultados")
@@ -29,6 +32,8 @@ class SimulationConfig:
             raise ValueError("Se requiere 0 < ri < ro.")
         if self.p_g_max < self.p_ext:
             raise ValueError("p_g_max debe ser mayor o igual que p_ext.")
+        if not (0.0 < self.sector_fraction < 1.0):
+            raise ValueError("sector_fraction debe estar entre 0 y 1.")
         if self.n_load_steps < 2:
             raise ValueError("n_load_steps debe ser al menos 2.")
         if self.mesh_size <= 0.0:
@@ -50,15 +55,3 @@ class SimulationConfig:
             "pc_factor_mat_solver_type": "mumps",
             "ksp_error_if_not_converged": True,
         }
-
-
-@dataclass(frozen=True)
-class SectorConfig(SimulationConfig):
-    """Configuracion adicional para el modelo de gajo."""
-
-    sector_fraction: float = 1/16
-
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        if not (0.0 < self.sector_fraction < 1.0):
-            raise ValueError("sector_fraction debe estar entre 0 y 1.")

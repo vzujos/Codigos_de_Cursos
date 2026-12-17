@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 from dolfinx import io
-from mpi4py import MPI
 from petsc4py import PETSc
 
 from config import SimulationConfig

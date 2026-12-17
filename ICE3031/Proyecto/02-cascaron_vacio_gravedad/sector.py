@@ -11,7 +11,7 @@ from dolfinx import mesh as dmesh
 from mpi4py import MPI
 from petsc4py import PETSc
 
-from config import SectorConfig
+from config import SimulationConfig
 from mechanics import build_mechanical_forms, build_nonlinear_problem
 from simulation import SimulationCase
 from utils import (
@@ -95,7 +95,7 @@ def build_symmetry_bcs(
     return bcs
 
 
-def build_sector_problem(config: SectorConfig) -> SimulationCase:
+def build_sector_problem(config: SimulationConfig) -> SimulationCase:
     """Construye el problema variacional para el gajo azimutal."""
     comm = MPI.COMM_WORLD
     delta_phi = 2.0 * np.pi * config.sector_fraction
