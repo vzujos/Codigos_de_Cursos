@@ -1,65 +1,48 @@
-# Cascarón esférico con fluido
+# Cascarones esféricos
 
-Abre [main.ipynb](main.ipynb) para ver los resultados y ejecutar la reproducción. Las instrucciones, los datos y los registros están en [reproduction_results/README.md](reproduction_results/README.md).
+Abre **03-cascaron_vacio_gravedad_intento_fluido/main.ipynb** en Jupyter. Puedes leer el notebook y reproducir las figuras y animaciones publicadas a partir de los datos incluidos. Las corridas nuevas están desactivadas por defecto.
 
-<details>
-<summary>README original del proyecto</summary>
+## Reproducir desde la carpeta
 
-# Cascaron esferico hiperelastico: version intento de incluir el fluido
+Selecciona la carpeta como directorio de trabajo. Desde el notebook puedes activar los controles en la última celda. También puedes ejecutar los siguientes comandos. Cambia /usr/bin/python3 por el intérprete que tenga DOLFINx y MUMPS.
 
-El proyecto conserva dos formulaciones independientes para el mismo problema:
+~~~bash
+python -m reproduction.workflow sweep --python /usr/bin/python3 --output new_runs
+python -m reproduction.workflow audit --python /usr/bin/python3 --output new_runs
+python -m reproduction.workflow render --runs new_runs --output new_figures
+~~~
 
-- `main.py`: cascaron esferico completo con restricciones integrales para eliminar traslaciones y rotaciones rigidas.
-- `main_gajo.py`: gajo azimutal con simetria impuesta en las dos caras meridionales y un grado de libertad fijado para eliminar la traslacion axial.
+El barrido lanza en paralelo el caso seco y los casos de 10%, 25%, 35%, 50%, 75% y 85%. El caso seco usa 0–23 cmH₂O. Los casos con líquido usan los siete puntos de 7.67–23 cmH₂O. Los casos de 50%, 75% y 85% se inicializan a la presión alta y continúan hacia abajo. Se conservan el último punto aceptado y el registro si la continuación falla. Un código de salida distinto de cero en esos casos es un resultado del estudio. Los archivos de un barrido completo incluyen la geometría y los campos desplazados en XDMF/HDF5.
 
-## Estructura
+La auditoría adimensional, por defecto, usa los estados iniciales incluidos en reproduction_results/runs. Para generar esos estados desde cero, ejecuta primero:
 
-```text
-cascaron_refactor/
-├── main.py
-├── main_gajo.py
-├── config.py
-├── mechanics.py
-├── simulation.py
-├── utils.py
-├── plotting.py
-└── formulations/
-    ├── __init__.py
-    ├── full_shell.py
-    └── sector.py
-```
+~~~bash
+python -m reproduction.workflow seeds --python /usr/bin/python3 --output new_runs
+python -m reproduction.workflow audit --python /usr/bin/python3 --output new_runs --seeds new_runs
+~~~
 
-- `config.py`: parametros y opciones PETSc comunes.
-- `mechanics.py`: cinematica, ley neo-Hookeana, presiones seguidoras, restriccion de incomprensibilidad y construccion del problema no lineal.
-- `formulations/full_shell.py`: espacios mixtos y restricciones integrales del cascaron completo.
-- `formulations/sector.py`: transformacion del desplazamiento, condiciones de simetria y recentrado del campo exportado.
-- `simulation.py`: continuacion en presion, calculo de metricas, exportacion XDMF y llamadas a los graficos.
-- `utils.py`: generacion de mallas Gmsh e integracion global MPI.
-- `plotting.py`: graficos basicos de diagnostico y presion-volumen.
+Cada trabajo guarda un registro con diagnóstico propio. El programa protege esos registros de la sobrescritura. Usa otro directorio para una repetición. Puedes correr un subconjunto con sweep --cases dry fill10, o un punto de la auditoría con audit --points 9 --coarse-only. Las opciones --start y --stop seleccionan índices de la rampa definida en config.py.
 
-## Ejecucion
+Para ensayar otra fracción con el mismo sector:
 
-Desde este directorio, en un entorno que tenga DOLFINx 0.11+, Gmsh, Basix, UFL, mpi4py, petsc4py, MUMPS, NumPy y Matplotlib:
+~~~bash
+/usr/bin/python3 -m reproduction.solve_case new_runs/fill60 --fill .60 --start 3 --descending --startup fraction --balanced
+~~~
 
-```bash
-python main.py
-python main_gajo.py
-python main_gajo_fluido.py
-```
+El archivo load.csv de esa corrida contiene el volumen de cavidad para agregar el caso al gráfico. Los puntos válidos se dibujan con \(C=(V/V_0)^{1/3}\) en el eje X y \((p_i-p_{\mathrm{ext}})/98.066\) en el eje Y.
 
-Para ejecutar con MPI, por ejemplo:
+### Volver a dibujar con los resultados incluidos
 
-```bash
-mpirun -n 4 python main.py
-mpirun -n 4 python main_gajo.py
-```
+~~~bash
+python -m reproduction.workflow render --output new_figures
+~~~
 
-Los resultados se guardan por defecto en `resultados/`. Los parametros se modifican en las instancias de `SimulationConfig` y `SectorConfig` de cada punto de entrada.
+La opción --kind sweep regenera el gráfico presión–estiramiento y las animaciones. La opción --kind audit regenera las curvas adimensionales. El estiramiento equivalente es \(C=(V/V_0)^{1/3}\). Las animaciones usan estados discretos en la grilla de presión y muestran por separado los puntos sin convergencia.
 
-`main_gajo_fluido.py` ejecuta el gajo con una fraccion inicial de liquido, presion homogenea en la fase liquida y presion impuesta en la fase gaseosa. La interfaz se aproxima como un casquete esferico usando el radio interno efectivo.
+## Qué se verificó
 
-## Estado actual
-
-Actualmente (9-12-2026 10:53), el proyecto es una copia de la versión del cascarón vacio con gravedad, donde se agregó Intentos/ con códigos que intentaron incorporar el efecto del fluido.
-
-</details>
+- Los resultados publicados del barrido comparan la solución analítica y los FEM sobre la malla sectorial de 292 tetraedros. Los estados guardados, registros y figuras están en reproduction_results/runs y reproduction_results/figures.
+- El gráfico principal sigue las unidades y los ejes de curva_P_Vint_gajo.png. La presión interior de los casos con líquido corresponde al gas impuesto. El porcentaje de líquido se define respecto de \(V_0\), no del volumen deformado.
+- El notebook distingue la normal exterior del sólido de las normales exteriores del líquido y del gas. El código de tracción emplea la normal exterior de la cavidad para expresar la tracción aplicada al sólido.
+- La auditoría adimensional conserva la ley de tracción y las restricciones del modelo. La rama muestreada en la malla de 292 tetraedros gira cerca de 74.4% de llenado a 23 cmH₂O. En el ensayo de 748 tetraedros, con el mismo ancho físico de transición de 9 µm, la auditoría se detiene al detectar un \(J\) de cuadratura negativo a 55.4% nominal. Los estados intermedios de continuación no se cuentan como estados de 75% u 85%.
+- El archivo inflation-run-audit.csv conserva el registro de los intentos y su concurrencia. El flujo reproducible incluye los métodos que generaron las curvas publicadas y las pruebas adimensionales. Los otros intentos exploratorios están resumidos en el registro.
