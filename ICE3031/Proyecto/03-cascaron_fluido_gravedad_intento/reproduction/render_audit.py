@@ -61,7 +61,7 @@ for n,directory in enumerate(directories):
     jacobian=re.search(r"(?m)^Jacobian Frobenius block norms (\{.+\})$",log)
     if perturb and jacobian:
         jacobian_text = re.sub(r"np\.float(?:32|64)?\(([^()]*)\)", r"\1", jacobian[1])
-        a=ast.literal_eval(jacobian_text)
+        a=ast.literal_eval(jacobian_text) #a=ast.literal_eval(jacobian[1])
         row={"mesh_tetrahedra":mesh_size,"gas_overpressure_cmH2O":pressure,
              "force_residual_nd":float(perturb[1]),"incompressibility_residual_nd":float(perturb[2]),
              "force_residual_N":float(perturb[3]),"incompressibility_residual_m3":float(perturb[4])}

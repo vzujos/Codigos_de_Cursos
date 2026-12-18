@@ -1,0 +1,22 @@
+"""Shared liquid-fraction configuration for reproduction sweeps."""
+
+LIQUID_FRACTIONS = (0.10, 0.25, 0.35, 0.50, 0.75, 0.85)
+
+
+def fraction_group(fraction: float) -> str:
+    if fraction == 0.25:
+        return "fill-sweep"
+    if 0.40 <= fraction <= 0.80:
+        return "fill-fraction-high"
+    return "fill-additional"
+
+
+def fraction_options(fraction: float) -> list[str]:
+    options = ["--fill", f"{fraction:0.2f}", "--start", "1", "--balanced"]
+    if 0.40 <= fraction <= 0.80:
+        options += ["--descending", "--startup", "fraction"]
+    elif fraction <= 0.10:
+        options += ["--startup", "fraction"]
+    elif fraction == 0.25:
+        options = ["--fill", ".25", "--start", "1"]
+    return options

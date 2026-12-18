@@ -84,9 +84,7 @@ def run_pressure_sweep(case: SimulationCase, config: SimulationConfig) -> Simula
 
             reason = case.problem.solver.getConvergedReason()
             if reason <= 0:
-                raise RuntimeError(
-                    f"SNES no convergio en el incremento {k}; converged reason={reason}."
-                )
+                raise RuntimeError(f"SNES no convergio en el incremento {k}; converged reason={reason}.")
 
             case.sync_solution()
 
@@ -123,49 +121,22 @@ def run_pressure_sweep(case: SimulationCase, config: SimulationConfig) -> Simula
                     f"RMS(J-1)={rms_J:.3e} | Newton={n_iter}"
                 )
 
+    pressures_array = np.asarray(pressures, dtype=float)
     mean_J_array = np.asarray(mean_J_values, dtype=float)
     rms_J_array = np.asarray(rms_J_values, dtype=float)
     inner_volumes_array = np.asarray(inner_volumes, dtype=float)
     iterations_array = np.asarray(iterations, dtype=int)
 
     if comm.rank == 0:
-        plot_jacobian(
-            pressures,
-            config.mu,
-            mean_J_array,
-            rms_J_array,
-            config.output_dir,
-            case.jacobian_plot_filename,
-        )
+        plot_jacobian(pressures, config.mu, mean_J_array, rms_J_array, config.output_dir, case.jacobian_plot_filename)
         if case.fluid_enabled:
             from plotting import plot_gas_pressure_volume
 
-            plot_gas_pressure_volume(
-                pressures,
-                inner_volumes_array,
-                config.ri,
-                config.p_ext,
-                config.output_dir,
-                case.pv_plot_filename,
-            )
+            plot_gas_pressure_volume(pressures, inner_volumes_array, config.ri, config.p_ext, config.output_dir, case.pv_plot_filename)
         else:
-            plot_P_V(
-                pressures,
-                inner_volumes_array,
-                config.mu,
-                config.ri,
-                config.ro,
-                config.p_ext,
-                config.output_dir,
-                case.pv_plot_filename,
-            )
+            plot_P_V(pressures, inner_volumes_array, config.mu, config.ri, config.ro, config.p_ext, config.output_dir, case.pv_plot_filename)
 
-    return SimulationResults(
-        pressures=np.asarray(pressures, dtype=float),
-        mean_J=mean_J_array,
-        rms_J=rms_J_array,
-        inner_volumes=inner_volumes_array,
-        iterations=iterations_array,
+    return SimulationResults(pressures_array, mean_J_array, rms_J_array, inner_volumes_array, iterations_array,
         fluid_pressures=(
             np.asarray(fluid_pressures, dtype=float)
             if case.fluid_pressure is not None

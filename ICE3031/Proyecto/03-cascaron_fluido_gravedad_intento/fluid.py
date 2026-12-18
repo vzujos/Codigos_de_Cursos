@@ -53,11 +53,11 @@ def build_fluid_coupling(
     p_f = fem.Constant(mesh, default_scalar_type(p_inner_initial))
     eps_band = max(0.5 * mesh_size, 1.0e-12)
     phi = x[2] - z_m
-    H_gas = 0.5 * (1.0 + ufl.tanh(phi / eps_band))
-    H_liquid = 1.0 - H_gas
+    H_gas = 0.5 * (1 + ufl.tanh(phi / eps_band))
+    H_liquid = 1 - H_gas
     delta_contact = ((1 - ufl.tanh(phi / eps_band)** 2) / (2 * eps_band)* ufl.sqrt(1 - n_cav[2]**2 + 1.0e-12))
 
-    two_H = 2.0 / r
+    two_H = 2 / r
     cos_theta = np.clip((gamma_sg - gamma_fs) / gamma_fg, -1.0, 1.0)
     theta_y = float(np.arccos(cos_theta))
     traction = (
@@ -68,7 +68,7 @@ def build_fluid_coupling(
     residual = -ufl.inner(traction, v) * da * ds(INNER_TAG)
 
     volume_under_plane = fem.form((x[2] - z_m) * H_liquid * da_vec_cav[2] * ds(INNER_TAG))
-    cavity_volume_form = fem.form((1.0 / 3.0) * ufl.dot(x, da_vec_cav) * ds(INNER_TAG))
+    cavity_volume_form = fem.form((1 / 3) * ufl.dot(x, da_vec_cav) * ds(INNER_TAG))
     area_form = fem.form(da * ds(INNER_TAG))
     mean_radius_form = fem.form(r * da * ds(INNER_TAG))
 
@@ -79,13 +79,7 @@ def build_fluid_coupling(
         contact_radius = radius * np.sin(theta_0)
         psi = theta_0 - theta_y
         denominator = max((1.0 + np.cos(psi)) ** 2, 1.0e-12)
-        cap_volume = (
-            np.pi
-            * contact_radius**3
-            / 3.0
-            * ((2.0 + np.cos(psi)) * np.sin(psi))
-            / denominator
-        )
+        cap_volume = (np.pi * contact_radius**3 / 3 * ((2 + np.cos(psi)) * np.sin(psi)) / denominator)
         return planar_volume - cap_volume
 
     def update_fluid_state() -> tuple[float, float, float, float]:
@@ -126,9 +120,7 @@ def build_fluid_coupling(
                 raise RuntimeError(f"El solver mecanico no convergio: reason={reason}.")
 
             cavity_volume, radius, height_target, pressure_target = update_fluid_state()
-            error_pressure = abs(pressure_target - old_pressure) / (
-                1.0 + abs(pressure_target)
-            )
+            error_pressure = abs(pressure_target - old_pressure) / (1.0 + abs(pressure_target))
             error_height = abs(height_target - old_height) / radius
             error_volume = (
                 np.inf
@@ -140,12 +132,8 @@ def build_fluid_coupling(
                 z_m.value = PETSc.ScalarType(height_target)
                 return
 
-            p_f.value = PETSc.ScalarType(
-                old_pressure + relaxation * (pressure_target - old_pressure)
-            )
-            z_m.value = PETSc.ScalarType(
-                old_height + relaxation * (height_target - old_height)
-            )
+            p_f.value = PETSc.ScalarType(old_pressure + relaxation * (pressure_target - old_pressure))
+            z_m.value = PETSc.ScalarType(old_height + relaxation * (height_target - old_height))
             previous_volume = cavity_volume
 
         raise RuntimeError("No convergio el acoplamiento solido-fluido.")

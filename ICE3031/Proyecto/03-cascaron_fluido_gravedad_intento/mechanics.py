@@ -9,9 +9,8 @@ from typing import Any
 import dolfinx.fem.petsc
 import numpy as np
 import ufl
-from dolfinx import default_scalar_type, fem
-
 from config import SimulationConfig
+from dolfinx import default_scalar_type, fem
 from utils import INNER_TAG, OUTER_TAG
 
 

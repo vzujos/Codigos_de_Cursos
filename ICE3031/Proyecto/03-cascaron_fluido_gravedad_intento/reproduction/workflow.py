@@ -2,15 +2,15 @@
 import argparse
 import csv
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
-from .cases import LIQUID_FRACTIONS, fraction_group, fraction_name
+from pathlib import Path
 
+from .cases import LIQUID_FRACTIONS, fraction_group, fraction_options
 
 PROJECT = Path(__file__).resolve().parents[1]
-REFERENCE = PROJECT/"reproduction_results"/"runs"
+REFERENCE = PROJECT / "reproduction_results" / "runs"
 THREADS = {"OPENBLAS_NUM_THREADS":"1","OMP_NUM_THREADS":"1","MKL_NUM_THREADS":"1"}
 
 
@@ -20,7 +20,7 @@ def _parallel(python, jobs):
     try:
         for label,module,args,log,extra_env in jobs:
             log.parent.mkdir(parents=True,exist_ok=True)
-            with log.open("w",encoding="utf-8") as stream:
+            with log.open("x",encoding="utf-8") as stream:
                 process=subprocess.Popen([python,"-u","-m",module,*map(str,args)],
                                          cwd=PROJECT,stdout=stream,stderr=subprocess.STDOUT,
                                          env={**os.environ,**THREADS,**extra_env})
@@ -48,18 +48,11 @@ def _case_job(output, group, name, options):
 
 def run_sweep(output, python=sys.executable, cases=None):
     """Run the matched dry/fill cases concurrently."""
-    selected={"dry":("fill-sweep",["--fill","0"])}
+    selected={"dry": ("fill-sweep", ["--fill","0"])}
     for fraction in LIQUID_FRACTIONS:
-        name=fraction_name(fraction)
-        options=["--fill",f".{fraction:02d}" if fraction < 10 else str(fraction/100),
-                 "--start","1","--balanced"]
-        if fraction in (40,50,60,70,75,80):
-            options += ["--descending","--startup","fraction"]
-        elif fraction in (1,5):
-            options += ["--startup","fraction"]
-        elif fraction == 25:
-            options=["--fill",".25","--start","1"]
-        selected[name]=(fraction_group(fraction),options)
+        name = f"fill{fraction}"
+        selected[name] = (fraction_group(fraction), fraction_options(fraction))
+    
     names=list(selected) if cases is None else cases
     return _parallel(python,[_case_job(output,selected[name][0],name,selected[name][1]) for name in names])
 
@@ -70,8 +63,7 @@ def run_seeds(output, python=sys.executable):
     refined=["--fill",".25","--start","9","--balanced","--save-coefficients",
              "--startup","fraction","--mesh-size","12e-6","--contact-width","9e-6"]
     # Seed folders sit directly in the run directory so the audit finds their logs.
-    return _parallel(python,[_case_job(output,"",name,options)
-                             for name,options in (("fill-seed",coarse),("nd-refined-seed",refined))])
+    return _parallel(python,[_case_job(output,"",name,options) for name,options in (("fill-seed",coarse),("nd-refined-seed",refined))])
 
 
 def run_audit(output, python=sys.executable, seeds=REFERENCE, points=range(3,10), refined=True):
@@ -81,13 +73,10 @@ def run_audit(output, python=sys.executable, seeds=REFERENCE, points=range(3,10)
     jobs=[]
     for point in points:
         name=f"nd-branch-{point}"
-        jobs.append((name,"reproduction.branch_audit",[directory,directory/name,point],
-                     directory/f"{name}.log",{"SHELL_AUDIT_SEED":str(seeds/"fill-seed")}))
+        jobs.append((name,"reproduction.branch_audit",[directory,directory/name,point],directory/f"{name}.log",{"SHELL_AUDIT_SEED":str(seeds/"fill-seed")}))
     if refined:
         name="nd-refined-branch"
-        jobs.append((name,"reproduction.branch_audit",[directory,directory/name,9],
-                     directory/f"{name}.log",{"SHELL_AUDIT_SEED":str(seeds/"nd-refined-seed"),
-                                                "SHELL_MESH_SIZE":"1.2e-5"}))
+        jobs.append((name,"reproduction.branch_audit",[directory,directory/name,9],directory/f"{name}.log",{"SHELL_AUDIT_SEED":str(seeds/"nd-refined-seed"),"SHELL_MESH_SIZE":"1.2e-5"}))
     return _parallel(python,jobs)
 
 
@@ -107,8 +96,7 @@ def render(runs,output,kind="all"):
                        cwd=PROJECT,env={**os.environ,**THREADS},check=True)
         ffmpeg=shutil.which("ffmpeg")
         if ffmpeg:
-            label="stacked"
-            stem=f"inflation-fill-{label}"
+            stem="inflation-fill-stacked"
             subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-y","-ignore_loop","1",
                             "-i",str(output/f"{stem}.gif"),"-vf","fps=24,pad=ceil(iw/2)*2:ceil(ih/2)*2",
                             "-c:v","libx264","-crf","18","-pix_fmt","yuv420p","-movflags","+faststart",
@@ -126,8 +114,8 @@ def main():
         command.add_argument("--python",default=sys.executable,help="Python executable with DOLFINx and MUMPS")
         command.add_argument("--output",type=Path,default=PROJECT/"new_runs")
         if name=="sweep":
-            command.add_argument("--cases",nargs="+",
-                                 choices=("dry",*(fraction_name(fraction) for fraction in LIQUID_FRACTIONS)))
+            #command.add_argument("--cases",nargs="+",choices=("dry","fill10","fill25","fill35","fill50","fill75","fill85"))
+            command.add_argument("--cases",nargs="+",choices=("dry",*(f"fill{fraction}" for fraction in LIQUID_FRACTIONS)))
         if name=="audit":
             command.add_argument("--seeds",type=Path,default=REFERENCE)
             command.add_argument("--points",nargs="+",type=int,choices=range(3,10),default=range(3,10))

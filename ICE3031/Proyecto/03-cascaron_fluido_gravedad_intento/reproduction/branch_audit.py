@@ -1,24 +1,26 @@
 """Trace the unchanged 03 equilibrium equations in fully dimensionless variables."""
 import csv
 import os
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 import basix
+import numpy as np
+import ufl
 from dolfinx import fem
 from dolfinx.fem.petsc import assign
-import numpy as np
 from petsc4py import PETSc
 from scipy.sparse import csr_matrix
-import ufl
 
 root, output = map(Path,sys.argv[1:3])
 point = int(sys.argv[3])
 from functools import partial
-from .coupling import build_fluid_coupling
+
+import sector
 from config import SectorConfig
-from formulations import sector
+
+from .coupling import build_fluid_coupling
 
 original = SectorConfig(fluid_fraction=.25,mesh_size=float(os.environ.get("SHELL_MESH_SIZE","1.8e-5")))
 R_i, mu = original.ri, original.mu
@@ -83,7 +85,7 @@ def jacobian_blocks():
     A = csr_matrix((values,col,offsets),shape=problem.A.getSize())
     k = u_dof_count
     parts = [A[:k,:k],A[:k,k:],A[k:,:k],A[k:,k:]]
-    nd = [float(np.linalg.norm(part.data)) for part in parts]
+    nd = [np.linalg.norm(part.data) for part in parts]
     rows = [1/(mu*R_i**2),1/R_i**3]
     cols = [R_i,mu]
     return {"A_nd":nd,"A_SI":[nd[2*i+j]/(rows[i]*cols[j]) for i in range(2) for j in range(2)]}
@@ -173,11 +175,11 @@ with (output/"branch.csv").open("w",newline="") as stream:
         min_J=float(np.min(deformations))
         max_J=float(np.max(deformations))
         volume,radius,liquid,_=info
-        row=dict(gas_pressure_pa=gp,height_over_Ri=z,liquid_pressure_pa=p*mu,
-                 liquid_fraction_of_V0=liquid/V0,cavity_over_V0=volume/V0,
-                 liquid_fraction_of_cavity=liquid/volume,min_J_sample=min_J,max_J_sample=max_J,
-                 force_residual_nd=force,incompressibility_residual_nd=volume_resid,
-                 laplace_residual_nd=error,pressure_residual_slope=slope)
+        row={"gas_pressure_pa": gp,"height_over_Ri": z,"liquid_pressure_pa": p*mu,
+                 "liquid_fraction_of_V0": liquid/V0,"cavity_over_V0": volume/V0,
+                 "liquid_fraction_of_cavity": liquid/volume,"min_J_sample": min_J,"max_J_sample": max_J,
+                 "force_residual_nd": force,"incompressibility_residual_nd": volume_resid,
+                 "laplace_residual_nd": error,"pressure_residual_slope": slope}
         writer.writerow(row)
         stream.flush()
         print(f"z/Ri={z:.6g} Vf/V0={liquid/V0:.6g} Vf/Vcav={liquid/volume:.6g} "

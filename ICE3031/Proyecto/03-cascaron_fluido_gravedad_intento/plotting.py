@@ -47,13 +47,15 @@ def plot_P_V(pressures, volumes, mu_val, ri, ro, p_ext, output_dir, name):
     lam_o_plot = (1.0 + (ri / ro) ** 3 * (lam_plot**3 - 1.0)) ** (1.0 / 3.0)
     p_ana_plot = p_ext + mu_val * (2.0 / lam_o_plot + 0.5 / lam_o_plot**4 - 2.0 / lam_plot - 0.5 / lam_plot**4)
 
-    numerical_c = np.cbrt(volumes / ((4/3) * np.pi * ri**3))
-    ax.plot(lam_plot, (p_ana_plot - p_ext) / PaCMH2O, "--", color="black", linewidth=1.4, label="Solucion analitica")
-    ax.plot(numerical_c, (pressures - p_ext) / PaCMH2O, "o-", linewidth=1.8, markersize=5.5, label="FEM")
+    volume_ratio_ana = lam_plot**3
+    volume_ratio_numerical = np.asarray(volumes) / ((4/3) * np.pi * ri**3)
+    ax.plot(volume_ratio_ana, (p_ana_plot - p_ext) / PaCMH2O, "--", color="black", linewidth=1.4, label="Solucion analitica")
+    ax.plot(volume_ratio_numerical, (pressures - p_ext) / PaCMH2O, "o-", linewidth=1.8, markersize=5.5, label="FEM")
 
+    reference_volume = (4/3) * np.pi * ri**3
     ax_top = ax.secondary_xaxis("top", (
-        lambda C: 4/3 * np.pi * (C * ri) ** 3 * 1e9,
-        lambda V: np.cbrt(V * 1e-9 / (4/3 * np.pi)) / ri,
+        lambda volume_ratio: reference_volume * volume_ratio * 1e9,
+        lambda volume_uL: volume_uL * 1e-9 / reference_volume,
     ))
     
     ax_right = ax.secondary_yaxis("right", (
@@ -61,7 +63,7 @@ def plot_P_V(pressures, volumes, mu_val, ri, ro, p_ext, output_dir, name):
         lambda pmu: pmu * mu_val / PaCMH2O
     ))
 
-    ax.set_xlabel(r"Estiramiento interno $C = r_i/R_i$ [-]")
+    ax.set_xlabel(r"Volumen interno relativo $V/V_0=C^3$ [-]")
     ax.set_ylabel(r"Presion interna $p_i-p_{ext}$ [cmH$_2$O]")
     ax_top.set_xlabel(r"Volumen interior $V_{int}$ [$\mu$L]")
     ax_right.set_ylabel(r"Presión interna $\Delta p /\mu$ [-]")
@@ -77,10 +79,10 @@ def plot_gas_pressure_volume(pressures, volumes, ri, p_ext, output_dir, name):
     """Grafica la presion impuesta del gas frente al volumen de cavidad."""
     fig, ax = plt.subplots(figsize=(7.2, 5.2), constrained_layout=True)
     pressure_cm_h2o = (np.asarray(pressures) - p_ext) / 98.066
-    radius_ratio = np.cbrt(volumes / ((4.0 / 3.0) * np.pi * ri**3))
+    volume_ratio = np.asarray(volumes) / ((4.0 / 3.0) * np.pi * ri**3)
 
-    ax.plot(radius_ratio, pressure_cm_h2o, "o-", linewidth=1.8, markersize=5.5)
-    ax.set_xlabel(r"Radio equivalente de cavidad $r_i/R_i$ [-]")
+    ax.plot(volume_ratio, pressure_cm_h2o, "o-", linewidth=1.8, markersize=5.5)
+    ax.set_xlabel(r"Volumen interno relativo $V/V_0=C^3$ [-]")
     ax.set_ylabel(r"Presion impuesta del gas $p_g-p_{ext}$ [cmH$_2$O]")
     ax.grid(True, alpha=0.3)
     fig.savefig(output_dir / name, dpi=220)

@@ -1,16 +1,16 @@
 """Solve one pressure continuation on the folder 03 sector."""
 import argparse
 import csv
+from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
-from datetime import datetime, timezone
 
-from dolfinx.io import XDMFFile
 import numpy as np
-
+import sector
 from config import SectorConfig
-from formulations.sector import build_sector_problem
+from dolfinx.io import XDMFFile
 from utils import global_integral
+
 from .coupling import build_fluid_coupling
 
 
@@ -25,14 +25,14 @@ def run(args):
     kind = FillContinuationConfig if args.startup=="fraction" else SectorConfig
     config = kind(fluid_fraction=args.fill,mesh_size=args.mesh_size)
     scales = (1/(config.mu*config.ri**2), 1/config.ri**3) if args.balanced else (1,1)
-    case = build_sector_problem(
+    case = sector.build_sector_problem(
         config,
         coupling_factory=partial(build_fluid_coupling,startup=args.startup,contact_width=args.contact_width),
         residual_scales=scales,
     )
     shell_volume = global_integral(case.mesh,case.volume_0_form)
     names = ("pressure_pa","cavity_m3","mean_J","rms_J_error","liquid_pressure_pa")
-    args.output.mkdir(parents=True,exist_ok=True)
+    args.output.mkdir(parents=True,exist_ok=False)
     pressures = np.linspace(config.p_ext,config.p_g_max,config.n_load_steps)[args.start:args.stop]
     if args.descending:
         pressures=pressures[::-1]
@@ -57,11 +57,13 @@ def run(args):
                       flush=True)
                 raise
             case.sync_solution()
-            values=dict(pressure_pa=float(pressure),
-                        cavity_m3=global_integral(case.mesh,case.inner_volume_form)*case.volume_scale,
-                        mean_J=global_integral(case.mesh,case.mean_J_form)/shell_volume,
-                        rms_J_error=np.sqrt(global_integral(case.mesh,case.rms_J_form)/shell_volume),
-                        liquid_pressure_pa=case.fluid_pressure() if case.fluid_pressure else np.nan)
+            values={
+                "pressure_pa": float(pressure),
+                "cavity_m3": global_integral(case.mesh,case.inner_volume_form)*case.volume_scale,
+                "mean_J": global_integral(case.mesh,case.mean_J_form)/shell_volume,
+                "rms_J_error": np.sqrt(global_integral(case.mesh,case.rms_J_form)/shell_volume),
+                "liquid_pressure_pa": case.fluid_pressure() if case.fluid_pressure else np.nan}
+            
             if args.save_coefficients:
                 np.savez(args.output/f"coefficients-{pressure:.9f}.npz",
                          *[field.x.array for field in case.problem.u])
@@ -92,13 +94,13 @@ def main():
     args=parser.parse_args()
     if not (0<=args.fill<1 and 0<=args.start<args.stop<=10):
         parser.error("Use 0 <= fill < 1 and 0 <= start < stop <= 10.")
-    print(f"started={datetime.now(timezone.utc).isoformat()}",flush=True)
+    print(f"started={datetime.now(UTC).isoformat()}",flush=True)
     status=1
     try:
         run(args)
         status=0
     finally:
-        print(f"finished={datetime.now(timezone.utc).isoformat()} exit={status}",flush=True)
+        print(f"finished={datetime.now(UTC).isoformat()} exit={status}",flush=True)
 
 
 if __name__=="__main__":

@@ -1,7 +1,7 @@
 """Punto de entrada: gajo con liquido parcial y gas a presion impuesta."""
 
+import sector
 from config import SectorConfig
-from formulations import sector
 from simulation import run_pressure_sweep
 
 
