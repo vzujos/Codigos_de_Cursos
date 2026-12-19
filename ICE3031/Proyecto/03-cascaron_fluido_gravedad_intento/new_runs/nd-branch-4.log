@@ -1,0 +1,54 @@
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+rigid liquid fraction range [-0.002176199, 0.9913224] cavity/V0=0.9894681
+perturbation blocks nd=[0.00323704, 4.83169e-06]; SI=[3.34386e-07 N, 4.83169e-18 m^3]
+Jacobian Frobenius block norms {'A_nd': [np.float64(124.4741179360727), np.float64(0.2881848837892782), np.float64(0.2881848837892782), np.float64(0.0)], 'A_SI': [np.float64(128.5817638279631), np.float64(2.881848837892782e-09), np.float64(2.881848837892782e-09), np.float64(0.0)]}
+z/Ri=-0.203991 Vf/V0=0.25 Vf/Vcav=0.281962 minJ=0.8763 terms=[2.2e-15,2.2e-16,1.1e-10]
+z/Ri=-0.185991 Vf/V0=0.255622 Vf/Vcav=0.288715 minJ=0.894924 terms=[1.3e-16,5.2e-19,4.3e-12]
+z/Ri=-0.163991 Vf/V0=0.263863 Vf/Vcav=0.298553 minJ=0.892846 terms=[1.4e-16,5.8e-19,1.6e-11]
+z/Ri=-0.141991 Vf/V0=0.272861 Vf/Vcav=0.309275 minJ=0.888756 terms=[1.2e-16,5.5e-19,1.6e-11]
+z/Ri=-0.119991 Vf/V0=0.281224 Vf/Vcav=0.319363 minJ=0.853537 terms=[1.3e-16,6.0e-19,1.4e-11]
+z/Ri=-0.0979909 Vf/V0=0.28896 Vf/Vcav=0.32882 minJ=0.832024 terms=[1.5e-16,5.6e-19,2.2e-11]
+z/Ri=-0.0759909 Vf/V0=0.296353 Vf/Vcav=0.337886 minJ=0.829154 terms=[1.4e-16,5.7e-19,2.4e-11]
+z/Ri=-0.0539909 Vf/V0=0.303617 Vf/Vcav=0.346813 minJ=0.841913 terms=[1.3e-16,5.3e-19,1.6e-11]
+z/Ri=-0.0319909 Vf/V0=0.311628 Vf/Vcav=0.356699 minJ=0.835377 terms=[1.4e-16,5.6e-19,2.2e-11]
+z/Ri=-0.00999093 Vf/V0=0.321479 Vf/Vcav=0.368814 minJ=0.832107 terms=[1.4e-16,7.6e-19,7.0e-11]
+z/Ri=0.0120091 Vf/V0=0.331797 Vf/Vcav=0.381487 minJ=0.83069 terms=[1.4e-16,7.1e-19,5.2e-11]
+z/Ri=0.0340091 Vf/V0=0.340437 Vf/Vcav=0.392323 minJ=0.821356 terms=[1.3e-16,4.7e-19,2.7e-11]
+z/Ri=0.0560091 Vf/V0=0.348128 Vf/Vcav=0.402192 minJ=0.80741 terms=[1.4e-16,6.3e-19,3.9e-11]
+z/Ri=0.0780091 Vf/V0=0.355899 Vf/Vcav=0.412189 minJ=0.793377 terms=[1.4e-16,5.9e-19,5.4e-11]
+z/Ri=0.100009 Vf/V0=0.363988 Vf/Vcav=0.422555 minJ=0.779905 terms=[1.5e-16,4.9e-19,4.0e-11]
+z/Ri=0.122009 Vf/V0=0.372623 Vf/Vcav=0.43368 minJ=0.767957 terms=[1.5e-16,5.6e-19,3.8e-11]
+z/Ri=0.144009 Vf/V0=0.382174 Vf/Vcav=0.446066 minJ=0.759861 terms=[1.5e-16,6.3e-19,7.3e-11]
+z/Ri=0.166009 Vf/V0=0.391703 Vf/Vcav=0.458534 minJ=0.751802 terms=[1.3e-16,7.5e-19,6.9e-11]
+z/Ri=0.188009 Vf/V0=0.400103 Vf/Vcav=0.469761 minJ=0.738171 terms=[1.4e-16,6.0e-19,4.4e-11]
+z/Ri=0.210009 Vf/V0=0.407979 Vf/Vcav=0.480503 minJ=0.721415 terms=[1.5e-16,5.3e-19,4.8e-11]
+z/Ri=0.232009 Vf/V0=0.416408 Vf/Vcav=0.491997 minJ=0.706583 terms=[1.5e-16,8.0e-19,7.0e-11]
+z/Ri=0.254009 Vf/V0=0.425852 Vf/Vcav=0.504793 minJ=0.695675 terms=[1.3e-16,8.0e-19,6.2e-11]
+z/Ri=0.276009 Vf/V0=0.436377 Vf/Vcav=0.519131 minJ=0.689411 terms=[1.9e-16,1.6e-18,1.0e-10]
+z/Ri=0.298009 Vf/V0=0.447788 Vf/Vcav=0.534724 minJ=0.688113 terms=[4.3e-16,1.6e-17,7.3e-11]
+z/Ri=0.320009 Vf/V0=0.45782 Vf/Vcav=0.548757 minJ=0.67991 terms=[1.7e-16,1.1e-18,5.0e-11]
+z/Ri=0.342009 Vf/V0=0.466203 Vf/Vcav=0.561065 minJ=0.662628 terms=[1.5e-16,5.4e-19,3.0e-11]
+z/Ri=0.364009 Vf/V0=0.474657 Vf/Vcav=0.573774 minJ=0.645608 terms=[1.6e-16,5.8e-19,5.0e-11]
+z/Ri=0.386009 Vf/V0=0.484606 Vf/Vcav=0.588571 minJ=0.637402 terms=[2.2e-16,3.5e-18,7.2e-11]
+z/Ri=0.408009 Vf/V0=0.495299 Vf/Vcav=0.604646 minJ=0.634304 terms=[1.5e-16,1.3e-18,3.2e-11]
+z/Ri=0.430009 Vf/V0=0.505401 Vf/Vcav=0.62077 minJ=0.630399 terms=[1.6e-16,5.4e-19,-5.2e-11]
+height retry from 0.430009, dz=0.022: Capillary-pressure correction stalled, residual=0.00254308
+z/Ri=0.441009 Vf/V0=0.509997 Vf/Vcav=0.629172 minJ=0.630757 terms=[1.3e-12,9.8e-14,1.9e-09]
+height retry from 0.441009, dz=0.01485: error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+height retry from 0.441009, dz=0.007425: error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+height retry from 0.441009, dz=0.0037125: error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+height retry from 0.441009, dz=0.00185625: error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+height retry from 0.441009, dz=0.000928125: error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+height retry from 0.441009, dz=0.000464063: Capillary-pressure correction stalled, residual=9.06556e-05
+height retry from 0.441009, dz=0.000232031: Capillary-pressure correction stalled, residual=3.71169e-05
+Height continuation stopped at z/Ri=0.44100907

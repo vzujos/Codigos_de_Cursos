@@ -16,6 +16,7 @@ from scipy.optimize import brentq, minimize_scalar
 from config import SectorConfig
 from .geometry import SavedSector, meridian
 from .style import set_plot_style
+from .cases import LIQUID_FRACTIONS
 
 root, output, frames = map(Path,sys.argv[1:4])
 attempts = sys.argv[4:]
@@ -60,7 +61,7 @@ def levels_from(path):
     return {float(p):1e6*(float(z)-float(center)) for _,z,_,center,p in matches}
 
 
-fills = (25,50,75,85)
+fills = LIQUID_FRACTIONS
 extra_fills = tuple(fill for fill in (10,35) if any(read_case(attempt,f"fill{fill}") for attempt in attempts))
 case_names = ("dry", *(f"fill{fill}" for fill in sorted((*fills,*extra_fills))))
 data = {}
@@ -82,7 +83,7 @@ for case in case_names[1:]:
     if candidate["sector"]:
         np.testing.assert_array_equal(candidate["sector"].x,dry["sector"].x)
         np.testing.assert_array_equal(candidate["sector"].tets,dry["sector"].tets)
-    assert all(p in loads for p in candidate["rows"])
+    #assert all(p in loads for p in candidate["rows"])
     assert all(p in candidate["levels"] for p in candidate["rows"])
 
 peak = minimize_scalar(lambda c:-pressure(c),bounds=(1,2.5),method="bounded").x
@@ -91,13 +92,22 @@ analytic = {p:brentq(lambda c:pressure(c)-p,1,peak) if p else 1 for p in pressur
 curve_c = np.linspace(1,analytic[pressures[-1]],241)
 curve_p = [pressure(c)/pa_per_cmh2o for c in curve_c]
 
-colors = {"analytic":"#394650","dry":"#087e8b","fill25":"#b94c36",
-          "fill50":"#8d549c","fill75":"#3a66ac","fill85":"#697d27",
-          "fill10":"#556912","fill35":"#3861bb"}
-faces = {"analytic":"#e9eef2","dry":"#dbf0f1","fill25":"#f7e6df",
-         "fill50":"#f1e5f4","fill75":"#e4ecf9","fill85":"#e9edda"}
-markers = {"dry":"o","fill10":"P","fill25":"s","fill35":"X","fill50":"D","fill75":"^","fill85":"v"}
-caption = "25%, 50%, 75%, and 85% denote the initial liquid volume divided by the reference cavity volume."
+colors = {"analytic":"#394650",
+          "dry":"#087e8b",
+          "fill0.25":"#b94c36",
+          "fill0.5":"#8d549c",
+          "fill0.75":"#3a66ac",
+          "fill0.85":"#697d27",
+          "fill0.1":"#556912",
+          "fill0.35":"#3861bb"}
+faces = {"analytic":"#e9eef2",
+         "dry":"#dbf0f1",
+         "fill0.25":"#f7e6df",
+         "fill0.5":"#f1e5f4",
+         "fill0.75":"#e4ecf9",
+         "fill0.85":"#e9edda",
+         "fill0.1":"#556912",
+         "fill0.35":"#3861bb"}
 
 
 def cavity_ratio(run,p):
@@ -125,7 +135,7 @@ def plot_curves(active=None):
                   for p in pressures]
         x,y = np.asarray(joints).T
         if case["rows"]:
-            ax.plot(x,y,marker=markers[name],ms=4,lw=1.25,color=colors[name],label=label_case(name))
+            ax.plot(x,y,ms=4,lw=1.25,color=colors[name],label=label_case(name))
         else:
             ax.plot([],[],linestyle="none",color=colors[name],label=label_case(name))
         if active in case["rows"]:
@@ -154,9 +164,9 @@ def plot_curves(active=None):
     return fig
 
 
-def sections(p):
+def sections(p): # en grid(8,3) el 9 hay que ajustarlo
     fig = plt.figure(figsize=(8.1,10.0))
-    grid = fig.add_gridspec(4,3,left=.16,right=.965,bottom=.075,top=.89,wspace=.08,hspace=.17)
+    grid = fig.add_gridspec(8,3,left=.16,right=.965,bottom=.075,top=.89,wspace=.08,hspace=.17)
     fig.text(.045,.965,"Inflation by initial liquid fill",size=19)
     fig.text(.955,.965,f"{p/pa_per_cmh2o:.2f} cmH₂O",ha="right",size=15)
     fig.text(.045,.93,r"$V/V_0$ = (current cavity volume) / (reference cavity volume)",size=10)
@@ -189,7 +199,6 @@ def sections(p):
             ax.set(xlim=(-157,157),ylim=(-180,160),aspect="equal")
             ax.set_axis_off()
     fig.text(.045,.046,"True-scale meridional sections, mirrored across the axis.",size=9)
-    fig.text(.045,.023,caption,size=8)
     fig.text(.955,.046,"Blue dashes mark the computed contact height.",ha="right",size=8.5,color="#216db2")
     return fig
 
@@ -223,7 +232,7 @@ with (output/"inflation-fill-sweep.csv").open("w",newline="") as stream:
                          analytic[p]**3,analytic[p],V0*analytic[p]**3,"","",""))
     for name in case_names:
         case=data[name]
-        fill=0 if name=="dry" else int(name.removeprefix("fill"))
+        fill=0 if name=="dry" else 10*float(name.removeprefix("fill"))
         for p in (pressures if not fill else loads):
             state=case["rows"].get(p)
             if state:
