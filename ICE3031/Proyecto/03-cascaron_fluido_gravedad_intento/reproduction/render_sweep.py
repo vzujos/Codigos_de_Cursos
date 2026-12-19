@@ -167,9 +167,7 @@ def plot_curves(active=None):
 def sections(p): # en grid(8,3) el 9 hay que ajustarlo
     fig = plt.figure(figsize=(8.1,10.0))
     grid = fig.add_gridspec(8,3,left=.16,right=.965,bottom=.075,top=.89,wspace=.08,hspace=.17)
-    fig.text(.045,.965,"Inflation by initial liquid fill",size=19)
     fig.text(.955,.965,f"{p/pa_per_cmh2o:.2f} cmH₂O",ha="right",size=15)
-    fig.text(.045,.93,r"$V/V_0$ = (current cavity volume) / (reference cavity volume)",size=10)
     for i,fill in enumerate(fills):
         name = f"fill{fill}"
         for col, title in enumerate(("Analytical","FEM without fluid","FEM with fluid")):
@@ -198,8 +196,6 @@ def sections(p): # en grid(8,3) el 9 hay que ajustarlo
                 ax.text(.5,.013,rf"$V/V_0 = {ratio:.3f}$",transform=ax.transAxes,ha="center",fontsize=9)
             ax.set(xlim=(-157,157),ylim=(-180,160),aspect="equal")
             ax.set_axis_off()
-    fig.text(.045,.046,"True-scale meridional sections, mirrored across the axis.",size=9)
-    fig.text(.955,.046,"Blue dashes mark the computed contact height.",ha="right",size=8.5,color="#216db2")
     return fig
 
 
