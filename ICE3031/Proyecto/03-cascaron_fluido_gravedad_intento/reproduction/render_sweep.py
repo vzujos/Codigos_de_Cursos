@@ -156,9 +156,9 @@ def plot_curves():
     return fig
 
 
-def sections(p): # en grid(8,3) el 9 hay que ajustarlo
+def sections(p):
     fig = plt.figure(figsize=(8.1,6.8))
-    grid = fig.add_gridspec(3, 4,left=.16,right=.965,bottom=.075,top=.89,wspace=.08,hspace=.24)
+    grid = fig.add_gridspec(3, 4)#,left=.16,right=.965,bottom=.075,top=.89,wspace=.08,hspace=.24)
     fig.suptitle(f"{p/pa_per_cmh2o:.2f} cmH₂O")
     for i,key in enumerate(_case_names):
         row,col = i//4, i%4
