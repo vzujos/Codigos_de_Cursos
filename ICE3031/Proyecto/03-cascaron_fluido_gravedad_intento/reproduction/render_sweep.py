@@ -118,15 +118,14 @@ def label_case(case):
     if case=="dry":
         return f"0% fluid"
     if not data[case]["rows"]:
-        return f"{fill}% fluid (no converged)"
-    return f"{fill}% fluid"
+        return f"{100*float(fill)}% fluid (no converged)"
+    return f"{100*float(fill)}% fluid"
 
 
-def plot_curves(active=None):
+def plot_curves():
     fig,ax = plt.subplots(figsize=(8.6,5.75))
     fig.subplots_adjust(left=.13,right=.86,top=.715 if extra_fills else .735,bottom=.2)
-    if active is not None:
-        fig.text(.86,.965,f"{active/pa_per_cmh2o:.2f} cmH₂O",ha="right",fontsize=13)
+
     ax.plot(curve_c**3,curve_p,"--",color=colors["analytic"],lw=1.5,label="Analytical")
     for name in case_names:
         case = data[name]
@@ -137,13 +136,7 @@ def plot_curves(active=None):
             ax.plot(x,y,"o-",ms=4,lw=1.25,color=colors[name],label=label_case(name))
         else:
             ax.plot([],[],linestyle="none",color=colors[name],label=label_case(name))
-        if active in case["rows"]:
-            ax.scatter(cavity_ratio(case,active),active/pa_per_cmh2o,s=38,
-                       facecolor="white",edgecolor=colors[name],lw=1.4,zorder=4)
-    if active is not None:
-        ax.axhline(active/pa_per_cmh2o,lw=.85,color="#a6b1b8",zorder=0)
-        ax.scatter(analytic[active]**3,active/pa_per_cmh2o,s=38,
-                   facecolor="white",edgecolor=colors["analytic"],lw=1.4,zorder=4)
+
     observed = [cavity_ratio(data[n],p) for n in case_names for p in data[n]["rows"]]
     ax.set(xlim=(min(min(observed)-.02,.98),max(max(observed),analytic[pressures[-1]]**3)+.022),
            ylim=(-.55,24.3),
@@ -164,37 +157,33 @@ def plot_curves(active=None):
 
 
 def sections(p): # en grid(8,3) el 9 hay que ajustarlo
-    fig = plt.figure(figsize=(8.1,10.0))
-    grid = fig.add_gridspec(8,3,left=.16,right=.965,bottom=.075,top=.89,wspace=.08,hspace=.17)
-    fig.text(.955,.965,f"{p/pa_per_cmh2o:.2f} cmH₂O",ha="right",size=15)
-    for i,fill in enumerate(fills):
-        name = f"fill{fill}"
-        for col, title in enumerate(("Analytical","FEM without fluid","FEM with fluid")):
-            ax=fig.add_subplot(grid[i,col])
-            if i == 0:
-                ax.set_title(title,fontsize=12,color=colors["analytic" if col!=1 else "dry"],pad=4)
-            if col == 0:
-                ci = analytic[p]
-                ro = np.cbrt(Re**3 + (ci**3-1)*Ri**3)*1e6
-                ri = ci*Ri*1e6
-                ax.add_patch(Wedge((0,0),ro,0,360,width=ro-ri,facecolor=faces["analytic"],edgecolor=colors["analytic"],lw=.9))
-                ratio = ci**3
-                ax.text(-.20,.55,f"{fill}%",transform=ax.transAxes,ha="center",va="center",
-                        fontsize=14,color=colors[name])
+    fig = plt.figure(figsize=(8.1,6.8))
+    grid = fig.add_gridspec(3, 4,left=.16,right=.965,bottom=.075,top=.89,wspace=.08,hspace=.24)
+    fig.suptitle(f"{p/pa_per_cmh2o:.2f} cmH₂O")
+    for i,key in enumerate(_case_names):
+        row,col = i//4, i%4
+        ax=fig.add_subplot(grid[row,col])
+        case_title = "Analytical" if key=="analytic" else label_case(key)
+        ax.set_title(case_title,fontsize=11,color=colors[key],pad=4)
+        if key == "analytic":
+            ci = analytic[p]
+            ro = np.cbrt(Re**3 + (ci**3-1)*Ri**3)*1e6
+            ri = ci*Ri*1e6
+            ax.add_patch(Wedge((0,0),ro,0,360,width=ro-ri,facecolor=faces[key],edgecolor=colors[key],lw=.9))
+            ratio = ci**3
+        else:
+            case = data[key]
+            ratio = None
+            if p in case["rows"]:
+                meridian(ax,case["sector"],p,colors[key],faces[key],case["levels"].get(p))
+                ratio = cavity_ratio(case,p)
             else:
-                key = "dry" if col==1 else name
-                case = data[key]
-                ratio = None
-                if p in case["rows"]:
-                    meridian(ax,case["sector"],p,colors[key],faces[key],case["levels"].get(p))
-                    ratio = cavity_ratio(case,p)
-                else:
-                    ax.text(.5,.51,"No converged\nstate",transform=ax.transAxes,ha="center",va="center",
-                            size=9,color="#65747e",linespacing=1.45)
-            if ratio is not None:
-                ax.text(.5,.013,rf"$V/V_0 = {ratio:.3f}$",transform=ax.transAxes,ha="center",fontsize=9)
-            ax.set(xlim=(-157,157),ylim=(-180,160),aspect="equal")
-            ax.set_axis_off()
+                ax.text(.5,.51,"No converged\nstate",transform=ax.transAxes,ha="center",va="center",
+                        size=9,color="#65747e",linespacing=1.45)
+        if ratio is not None:
+            ax.text(.5,.013,rf"$V/V_0 = {ratio:.3f}$",transform=ax.transAxes,ha="center",fontsize=9)
+        ax.set(xlim=(-157,157),ylim=(-180,160),aspect="equal")
+        ax.set_axis_off()
     return fig
 
 
@@ -205,7 +194,7 @@ for base,figure in (("curva_P_Vint_gajo_comparacion",plot_curves()),
     plt.close(figure)
 
 for i,p in enumerate(loads):
-    for name,fig in (("stacked",sections(p)),("stretch",plot_curves(p))):
+    for name,fig in (("stacked",sections(p)),):
         fig.savefig(frames/f"{name}-{i:02}.png",dpi=144,facecolor="white")
         plt.close(fig)
 
