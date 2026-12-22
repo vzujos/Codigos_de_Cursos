@@ -8,15 +8,15 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from config import SectorConfig
 from matplotlib.patches import Wedge
 from matplotlib.ticker import FormatStrFormatter, MultipleLocator
 from PIL import Image
 from scipy.optimize import brentq, minimize_scalar
 
-from config import SectorConfig
+from .cases import LIQUID_FRACTIONS
 from .geometry import SavedSector, meridian
 from .style import set_plot_style
-from .cases import LIQUID_FRACTIONS
 
 root, output, frames = map(Path,sys.argv[1:4])
 attempts = sys.argv[4:]
@@ -134,7 +134,7 @@ def plot_curves(active=None):
                   for p in pressures]
         x,y = np.asarray(joints).T
         if case["rows"]:
-            ax.plot(x,y,ms=4,lw=1.25,color=colors[name],label=label_case(name))
+            ax.plot(x,y,"o-",ms=4,lw=1.25,color=colors[name],label=label_case(name))
         else:
             ax.plot([],[],linestyle="none",color=colors[name],label=label_case(name))
         if active in case["rows"]:
@@ -196,11 +196,6 @@ def sections(p): # en grid(8,3) el 9 hay que ajustarlo
             ax.set(xlim=(-157,157),ylim=(-180,160),aspect="equal")
             ax.set_axis_off()
     return fig
-
-
-
-# Lo de abajo si estaba textual en la version desprdenada
-
 
 
 for base,figure in (("curva_P_Vint_gajo_comparacion",plot_curves()),
