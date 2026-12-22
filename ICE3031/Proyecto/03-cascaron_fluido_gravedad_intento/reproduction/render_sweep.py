@@ -92,14 +92,7 @@ analytic = {p:brentq(lambda c:pressure(c)-p,1,peak) if p else 1 for p in pressur
 curve_c = np.linspace(1,analytic[pressures[-1]],241)
 curve_p = [pressure(c)/pa_per_cmh2o for c in curve_c]
 
-colors = {"analytic":"#394650",
-          "dry":"#087e8b",
-          "fill0.25":"#b94c36",
-          "fill0.5":"#8d549c",
-          "fill0.75":"#3a66ac",
-          "fill0.85":"#697d27",
-          "fill0.1":"#556912",
-          "fill0.35":"#3861bb"}
+
 faces = {"analytic":"#e9eef2",
          "dry":"#dbf0f1",
          "fill0.25":"#f7e6df",
@@ -108,6 +101,12 @@ faces = {"analytic":"#e9eef2",
          "fill0.85":"#e9edda",
          "fill0.1":"#556912",
          "fill0.35":"#3861bb"}
+
+cmap = matplotlib.colormaps['Blues_r']
+colors = cmap(np.linspace(0, 1, len(fills)+2))
+
+_case_names = ("analytic", "dry", *(f"fill{fill}" for fill in sorted((*fills,*extra_fills))))
+colors = {name:colors[i] for i, name in enumerate(_case_names)}
 
 
 def cavity_ratio(run,p):
