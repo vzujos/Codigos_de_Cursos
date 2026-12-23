@@ -144,7 +144,7 @@ def plot_curves():
     ax.set(ylim=(min(min(observed)-.02,.98),max(max(observed),analytic[pressures[-1]]**3)+.022),
            xlim=(-.55,24.3),
            ylabel=r"Volumen interno $V/V_0$ [-]",
-           xlabel=r"Presión $\Delta p}$ [cmH$_2$O]")
+           xlabel=r"Presión $\Delta p$ [cmH$_2$O]")
     ax.xaxis.set_major_locator(MultipleLocator(5))
     ax.grid(True,color="#e6ecf0",lw=.6)
 
