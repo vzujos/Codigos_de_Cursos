@@ -141,11 +141,11 @@ def plot_curves():
             ax.plot([],[],linestyle="none",color=colors[name],label=label_case(name))
 
     observed = [cavity_ratio(data[n],p) for n in case_names for p in data[n]["rows"]]
-    ax.set(ylim=(min(min(observed)-.02,.98),max(max(observed),analytic[pressures[-1]]**3)+.022),
-           xlim=(-.55,24.3),
+    ax.set(ylim=(min(min(observed)-.02,.98),max(observed)+.022),
+           #xlim=(-.55,24.3),
            ylabel=r"Volumen interno $V/V_0$ [-]",
            xlabel=r"Presión $\Delta p$ [cmH$_2$O]")
-    ax.xaxis.set_major_locator(MultipleLocator(1))
+    ax.xaxis.set_major_locator(MultipleLocator(5))
     ax.grid(True,lw=.5)
 
     right = ax.secondary_yaxis("right",functions=(lambda volume_ratio:V0*volume_ratio*1e9,lambda volume_uL:volume_uL/(V0*1e9)))
@@ -158,7 +158,7 @@ def plot_curves():
     top.xaxis.set_major_locator(MultipleLocator(.2))
 
     handles,labels = ax.get_legend_handles_labels()
-    ax.legend(handles,labels,loc="upper center", ncol=3,frameon=False,fontsize=8.3,columnspacing=1.4)
+    ax.legend(handles,labels,loc="upper left", ncol=3,frameon=False,fontsize=7,columnspacing=1.4)
     return fig
 
 
@@ -205,7 +205,7 @@ for i,p in enumerate(loads):
         plt.close(fig)
 
 images=[Image.open(frames/f"stacked-{i:02}.png").convert("RGB") for i in range(len(loads))]
-durations = [1100] * len(images)
+durations = [800] * len(images)
 if durations:
     durations[-1] = 1900
 images[0].save(output/"inflation-fill-stacked.gif",save_all=True,append_images=images[1:],duration=durations,loop=0,optimize=True)

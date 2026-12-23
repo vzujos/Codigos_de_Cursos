@@ -1,0 +1,161 @@
+started=2026-12-23T13:17:11.196168+00:00
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 2941.98 Pa at 5% fill
+traction scale accepted 0.06
+traction scale accepted 0.12
+traction scale accepted 0.18
+traction scale accepted 0.24
+traction scale accepted 0.3
+traction scale accepted 0.36
+traction scale accepted 0.42
+traction scale accepted 0.48
+traction scale accepted 0.54
+traction scale accepted 0.6
+traction scale accepted 0.66
+traction scale accepted 0.72
+traction scale accepted 0.78
+traction scale accepted 0.84
+traction scale accepted 0.9
+traction scale accepted 0.96
+traction scale accepted 1
+meniscus 3460.5705504109774 -9.4900288560176828e-05 0.00012026529589097371
+recenter 5.899618722018745e-06
+{'pressure_pa': 2941.98, 'cavity_m3': 7.262953759885546e-12, 'mean_J': 1.000000000000017, 'rms_J_error': np.float64(0.009963516196646273), 'liquid_pressure_pa': 3460.5705504109774}
+Solving 2787.14 Pa at 5% fill
+gas pressure (Pa) accepted 2816.98
+gas pressure (Pa) accepted 2787.1389
+meniscus 3345.3091829190962 -9.5596289553559987e-05 0.00011981210974143787
+recenter 5.1148348677780575e-06
+{'pressure_pa': 2787.138947368421, 'cavity_m3': 7.185479256577265e-12, 'mean_J': 1.0000000000000135, 'rms_J_error': np.float64(0.009385177733253315), 'liquid_pressure_pa': 3345.309182919096}
+Solving 2632.30 Pa at 5% fill
+gas pressure (Pa) accepted 2662.1389
+gas pressure (Pa) accepted 2632.2979
+meniscus 3227.7521133731293 -9.6110723210571507e-05 0.00011930570863133666
+recenter 4.4598711040686296e-06
+{'pressure_pa': 2632.297894736842, 'cavity_m3': 7.097630619504189e-12, 'mean_J': 1.000000000000014, 'rms_J_error': np.float64(0.008787055420262441), 'liquid_pressure_pa': 3227.7521133731293}
+Solving 2477.46 Pa at 5% fill
+gas pressure (Pa) accepted 2507.2979
+gas pressure (Pa) accepted 2477.4568
+meniscus 3109.0585210825093 -9.6470047989623454e-05 0.0001187290402376401
+recenter 3.9193974720116622e-06
+{'pressure_pa': 2477.456842105263, 'cavity_m3': 6.996898354548444e-12, 'mean_J': 1.0000000000000233, 'rms_J_error': np.float64(0.00816675944976656), 'liquid_pressure_pa': 3109.0585210825093}
+Solving 2322.62 Pa at 5% fill
+gas pressure (Pa) accepted 2352.4568
+gas pressure (Pa) accepted 2322.6158
+meniscus 2990.4334679941844 -9.6686210381255754e-05 0.00011805764870104322
+recenter 3.4906953432273267e-06
+{'pressure_pa': 2322.6157894736843, 'cavity_m3': 6.879434213920295e-12, 'mean_J': 1.0000000000000238, 'rms_J_error': np.float64(0.007522736606823216), 'liquid_pressure_pa': 2990.4334679941844}
+Solving 2167.77 Pa at 5% fill
+gas pressure (Pa) accepted 2197.6158
+gas pressure (Pa) accepted 2167.7747
+meniscus 2873.453469027852 -9.6758695116976292e-05 0.00011725351650649401
+recenter 3.1882895383190642e-06
+{'pressure_pa': 2167.774736842105, 'cavity_m3': 6.739063908216839e-12, 'mean_J': 1.0000000000000155, 'rms_J_error': np.float64(0.006856426430123417), 'liquid_pressure_pa': 2873.453469027852}
+Solving 2012.93 Pa at 5% fill
+gas pressure (Pa) accepted 2042.7747
+gas pressure (Pa) accepted 2012.9337
+meniscus 2760.8225800559781 -9.6674860693867282e-05 0.00011625179871154416
+recenter 3.062897484990304e-06
+{'pressure_pa': 2012.9336842105263, 'cavity_m3': 6.565048501590947e-12, 'mean_J': 1.000000000000032, 'rms_J_error': np.float64(0.006178769265488768), 'liquid_pressure_pa': 2760.822580055978}
+Solving 1858.09 Pa at 5% fill
+gas pressure (Pa) accepted 1887.9337
+gas pressure (Pa) accepted 1858.0926
+meniscus 2659.118731701069 -9.6418879752771606e-05 0.00011492677794131433
+recenter 3.2787745992427826e-06
+{'pressure_pa': 1858.0926315789475, 'cavity_m3': 6.335970107800352e-12, 'mean_J': 1.000000000000052, 'rms_J_error': np.float64(0.005532306949593989), 'liquid_pressure_pa': 2659.118731701069}
+Solving 1703.25 Pa at 5% fill
+gas pressure (Pa) accepted 1733.0926
+gas pressure (Pa) accepted 1703.2516
+meniscus 2595.7081809379069 -9.6090986432648031e-05 0.0001129715808565131
+recenter 4.5911274221703753e-06
+{'pressure_pa': 1703.2515789473684, 'cavity_m3': 5.99409128689363e-12, 'mean_J': 1.0000000000000755, 'rms_J_error': np.float64(0.005086654853365723), 'liquid_pressure_pa': 2595.708180937907}
+Solving 1548.41 Pa at 5% fill
+gas pressure (Pa) accepted 1578.2516
+gas pressure (Pa) accepted 1548.4105
+meniscus 2787.6121701487332 -9.6094898170233383e-05 0.00010848638817867489
+recenter 1.3467097820433633e-05
+{'pressure_pa': 1548.4105263157894, 'cavity_m3': 5.048397743197335e-12, 'mean_J': 1.0000000000000322, 'rms_J_error': np.float64(0.005462811192495968), 'liquid_pressure_pa': 2787.612170148733}
+Solving 1393.57 Pa at 5% fill
+gas pressure (Pa) accepted 1423.4105
+gas pressure (Pa) accepted 1393.5695
+meniscus 2736.6115248587635 -9.1845502435540573e-05 0.00010326894863655287
+recenter 1.8383199806966894e-05
+{'pressure_pa': 1393.5694736842106, 'cavity_m3': 4.0519403283141205e-12, 'mean_J': 1.0000000000000107, 'rms_J_error': np.float64(0.005135384878035176), 'liquid_pressure_pa': 2736.6115248587635}
+Solving 1238.73 Pa at 5% fill
+gas pressure (Pa) accepted 1268.5695
+gas pressure (Pa) accepted 1238.7284
+meniscus 2546.4357387916912 -8.7560834091657201e-05 9.93066075407742e-05
+recenter 1.8615776666391353e-05
+{'pressure_pa': 1238.7284210526316, 'cavity_m3': 3.528230369332631e-12, 'mean_J': 1.0000000000000095, 'rms_J_error': np.float64(0.005113175654840081), 'liquid_pressure_pa': 2546.435738791691}
+Solving 1083.89 Pa at 5% fill
+gas pressure (Pa) accepted 1113.7284
+gas pressure (Pa) accepted 1083.8874
+meniscus 2381.6309469271837 -8.4595629112702687e-05 9.6425940510151638e-05
+recenter 1.7799744016802039e-05
+{'pressure_pa': 1083.8873684210525, 'cavity_m3': 3.2235612291788744e-12, 'mean_J': 1.0000000000000135, 'rms_J_error': np.float64(0.006953120365594037), 'liquid_pressure_pa': 2381.6309469271837}
+Solving 929.05 Pa at 5% fill
+gas pressure (Pa) retry from 1083.8874; trial 958.88737; step 62.5; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) accepted 1021.3874
+gas pressure (Pa) retry from 1021.3874; trial 933.88737; step 43.75; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) retry from 1021.3874; trial 977.63737; step 21.875; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) retry from 1021.3874; trial 999.51237; step 10.9375; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) retry from 1021.3874; trial 1010.4499; step 5.46875; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) retry from 1021.3874; trial 1015.9186; step 2.734375; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) retry from 1021.3874; trial 1018.653; step 1.3671875; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) accepted 1020.0202
+gas pressure (Pa) retry from 1020.0202; trial 1018.1061; step 0.95703125; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) accepted 1019.0631
+gas pressure (Pa) retry from 1019.0631; trial 1017.7233; step 0.66992187; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+gas pressure (Pa) retry from 1019.0631; trial 1018.3932; step 0.33496094; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+Stalled at 929.046316 Pa: SNES reason=-6 iterations=10 residual=0.000115672
+finished=2026-12-23T13:19:05.775102+00:00 exit=1
+Traceback (most recent call last):
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 147, in advance
+    converge_coupling(problem,sync_solution)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 204, in converge_coupling
+    problem.solve()
+  File "/home/vzujo/miniconda3/envs/nibaldo-fenicsx/lib/python3.11/site-packages/dolfinx/fem/petsc.py", line 1347, in solve
+    self.solver.solve(None, self.x)
+  File "petsc4py/PETSc/SNES.pyx", line 1740, in petsc4py.PETSc.SNES.solve
+petsc4py.PETSc.Error: error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 107, in <module>
+    main()
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 100, in main
+    run(args)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 52, in run
+    case.solve_load(float(pressure))
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/sector.py", line 215, in solve_load
+    fluid_coupling.solve_load(problem, pressure_value, sync_solution)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 176, in solve_with_fill_continuation
+    advance(problem,sync_solution,p_g,pressure_value,125.0,0.5,"gas pressure (Pa)")
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 157, in advance
+    raise RuntimeError(f"{label} stalled at {old:.8g} moving toward {target:.8g}") from error
+RuntimeError: gas pressure (Pa) stalled at 1019.0631 moving toward 929.04632

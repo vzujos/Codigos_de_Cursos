@@ -1,0 +1,59 @@
+started=2026-12-23T13:17:11.200622+00:00
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 2941.98 Pa at 1% fill
+traction scale retry from 0; trial 0.06; step 0.03; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+traction scale retry from 0; trial 0.03; step 0.015; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+traction scale retry from 0; trial 0.015; step 0.0075; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+liquid bracket p_g=2941.98 scale=0.0075 V_cav/V_f=101.5565583 errors/V_f=[+1.7982025e+00, +1.0062393e+02]
+traction scale retry from 0; trial 0.0075; step 0.00375; f(a) and f(b) must have different signs
+traction scale accepted 0.00375
+traction scale retry from 0.00375; trial 0.009; step 0.002625; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+liquid bracket p_g=2941.98 scale=0.0064 V_cav/V_f=100.9211379 errors/V_f=[+2.9694441e-02, +1.0003325e+02]
+traction scale retry from 0.00375; trial 0.006375; step 0.0013125; f(a) and f(b) must have different signs
+traction scale accepted 0.0050625
+liquid bracket p_g=2941.98 scale=0.0069 V_cav/V_f=101.0651064 errors/V_f=[+9.4912597e-02, +1.0017462e+02]
+traction scale retry from 0.0050625; trial 0.0069; step 0.00091875; f(a) and f(b) must have different signs
+liquid bracket p_g=2941.98 scale=0.0060 V_cav/V_f=100.9484340 errors/V_f=[+6.1917953e-01, +1.0004207e+02]
+traction scale retry from 0.0050625; trial 0.00598125; step 0.000459375; f(a) and f(b) must have different signs
+Stalled at 2941.98 Pa: SNES reason=2 iterations=15 residual=1.0118e-12
+finished=2026-12-23T13:17:41.305080+00:00 exit=1
+Traceback (most recent call last):
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 147, in advance
+    converge_coupling(problem,sync_solution)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 210, in converge_coupling
+    cavity_volume, radius, height_target, pressure_target = update_fluid_state()
+                                                            ^^^^^^^^^^^^^^^^^^^^
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 125, in update_fluid_state
+    z_value = brentq(residual, lo, hi, xtol=1.0e-10 * radius)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vzujo/miniconda3/envs/nibaldo-fenicsx/lib/python3.11/site-packages/scipy/optimize/_zeros_py.py", line 846, in brentq
+    r = _zeros._brentq(f, a, b, xtol, rtol, maxiter, args, full_output, disp)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: f(a) and f(b) must have different signs
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 107, in <module>
+    main()
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 100, in main
+    run(args)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 52, in run
+    case.solve_load(float(pressure))
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/sector.py", line 215, in solve_load
+    fluid_coupling.solve_load(problem, pressure_value, sync_solution)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 172, in solve_with_fill_continuation
+    advance(problem,sync_solution,traction_scale,1.0,0.06,0.0008,"traction scale")
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 157, in advance
+    raise RuntimeError(f"{label} stalled at {old:.8g} moving toward {target:.8g}") from error
+RuntimeError: traction scale stalled at 0.0050625 moving toward 1
