@@ -1,0 +1,61 @@
+started=2026-12-23T10:36:36.056436+00:00
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 250.61 Pa at 1% fill
+liquid bracket p_g=250.613 scale=0.0600 V_cav/V_f=98.1251815 errors/V_f=[+1.5188424e+00, +9.7149502e+01]
+traction scale retry from 0; trial 0.06; step 0.03; f(a) and f(b) must have different signs
+traction scale accepted 0.03
+traction scale retry from 0.03; trial 0.072; step 0.021; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+traction scale retry from 0.03; trial 0.051; step 0.0105; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+traction scale accepted 0.0405
+traction scale retry from 0.0405; trial 0.0552; step 0.00735; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+traction scale retry from 0.0405; trial 0.04785; step 0.003675; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+traction scale accepted 0.044175
+traction scale retry from 0.044175; trial 0.04932; step 0.0025725; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+traction scale retry from 0.044175; trial 0.0467475; step 0.00128625; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+traction scale retry from 0.044175; trial 0.04546125; step 0.000643125; error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+Stalled at 250.613111 Pa: SNES reason=-5 iterations=80 residual=7.76918e-05
+finished=2026-12-23T10:37:48.658424+00:00 exit=1
+Traceback (most recent call last):
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 147, in advance
+    converge_coupling(problem,sync_solution)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 204, in converge_coupling
+    problem.solve()
+  File "/home/vzujo/miniconda3/envs/nibaldo-fenicsx/lib/python3.11/site-packages/dolfinx/fem/petsc.py", line 1347, in solve
+    self.solver.solve(None, self.x)
+  File "petsc4py/PETSc/SNES.pyx", line 1740, in petsc4py.PETSc.SNES.solve
+petsc4py.PETSc.Error: error code 91
+[0] SNESSolve() at /home/conda/feedstock_root/build_artifacts/bld/rattler-build_petsc_1790630503/work/src/snes/interface/snes.c:4968
+[0] SNESSolve has not converged
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 107, in <module>
+    main()
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 100, in main
+    run(args)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 52, in run
+    case.solve_load(float(pressure))
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/sector.py", line 212, in solve_load
+    fluid_coupling.solve_load(problem, pressure_value, sync_solution)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 172, in solve_with_fill_continuation
+    advance(problem,sync_solution,traction_scale,1.0,0.06,0.0008,"traction scale")
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 157, in advance
+    raise RuntimeError(f"{label} stalled at {old:.8g} moving toward {target:.8g}") from error
+RuntimeError: traction scale stalled at 0.044175 moving toward 1

@@ -1,0 +1,80 @@
+started=2026-12-23T10:36:36.058453+00:00
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 250.61 Pa at 5% fill
+traction scale accepted 0.06
+traction scale accepted 0.12
+traction scale accepted 0.18
+traction scale accepted 0.24
+traction scale accepted 0.3
+traction scale accepted 0.36
+traction scale accepted 0.42
+traction scale accepted 0.48
+traction scale accepted 0.54
+traction scale accepted 0.6
+traction scale accepted 0.66
+traction scale accepted 0.72
+traction scale accepted 0.78
+traction scale accepted 0.84
+traction scale accepted 0.9
+traction scale accepted 0.96
+traction scale accepted 1
+meniscus 905.30847823786439 -7.3854824030265885e-05 9.3821383518746703e-05
+recenter 2.353466284099568e-06
+{'pressure_pa': 250.61311111111112, 'cavity_m3': 3.423425775588489e-12, 'mean_J': 1.0000000000000668, 'rms_J_error': np.float64(0.012763542720450372), 'liquid_pressure_pa': 905.3084782378644}
+Solving 501.23 Pa at 5% fill
+gas pressure (Pa) accepted 375.61311
+gas pressure (Pa) accepted 500.61311
+gas pressure (Pa) accepted 501.22622
+meniscus 1153.9793827497733 -7.4851072582778796e-05 9.4951389874773287e-05
+recenter 2.4347652490244255e-06
+{'pressure_pa': 501.22622222222225, 'cavity_m3': 3.555559557393267e-12, 'mean_J': 1.000000000000036, 'rms_J_error': np.float64(0.011250962741055536), 'liquid_pressure_pa': 1153.9793827497733}
+Solving 751.84 Pa at 5% fill
+gas pressure (Pa) accepted 626.22622
+gas pressure (Pa) accepted 751.22622
+gas pressure (Pa) accepted 751.83933
+meniscus 1401.1584315381135 -7.5874505164457017e-05 9.6140289167994303e-05
+recenter 2.3852568373366548e-06
+{'pressure_pa': 751.8393333333333, 'cavity_m3': 3.696711118771121e-12, 'mean_J': 1.0000000000000158, 'rms_J_error': np.float64(0.010103853104383501), 'liquid_pressure_pa': 1401.1584315381135}
+Solving 1002.45 Pa at 5% fill
+gas pressure (Pa) accepted 876.83933
+gas pressure (Pa) accepted 1001.8393
+gas pressure (Pa) accepted 1002.4524
+meniscus 1650.0558862393577 -7.7017885091139728e-05 9.7424673121744901e-05
+recenter 2.3191959895412341e-06
+{'pressure_pa': 1002.4524444444445, 'cavity_m3': 3.851888205181757e-12, 'mean_J': 1.0000000000000162, 'rms_J_error': np.float64(0.009204776395432563), 'liquid_pressure_pa': 1650.0558862393577}
+Solving 1253.07 Pa at 5% fill
+gas pressure (Pa) accepted 1127.4524
+gas pressure (Pa) accepted 1252.4524
+gas pressure (Pa) accepted 1253.0656
+meniscus 1901.0603714743274 -7.8314226189243844e-05 9.8830016481553495e-05
+recenter 2.2654846809356106e-06
+{'pressure_pa': 1253.0655555555556, 'cavity_m3': 4.025258866068169e-12, 'mean_J': 1.0000000000000158, 'rms_J_error': np.float64(0.00860097561852365), 'liquid_pressure_pa': 1901.0603714743274}
+Solving 1503.68 Pa at 5% fill
+gas pressure (Pa) accepted 1378.0656
+gas pressure (Pa) accepted 1503.0656
+gas pressure (Pa) accepted 1503.6787
+meniscus 2154.2258298522465 -7.9794617079553582e-05 0.00010038593113536695
+recenter 2.2362188742208307e-06
+{'pressure_pa': 1503.6786666666667, 'cavity_m3': 4.221991228347673e-12, 'mean_J': 1.0000000000000324, 'rms_J_error': np.float64(0.008388575287278056), 'liquid_pressure_pa': 2154.2258298522465}
+Solving 1754.29 Pa at 5% fill
+gas pressure (Pa) accepted 1628.6787
+gas pressure (Pa) accepted 1753.6787
+gas pressure (Pa) accepted 1754.2918
+meniscus 2409.5904546333541 -8.1499669644165951e-05 0.00010213212987319083
+recenter 2.2384733855514639e-06
+{'pressure_pa': 1754.291777777778, 'cavity_m3': 4.449225044032261e-12, 'mean_J': 1.000000000000022, 'rms_J_error': np.float64(0.008686539692782982), 'liquid_pressure_pa': 2409.590454633354}
+Solving 2004.90 Pa at 5% fill
+gas pressure (Pa) accepted 1879.2918
+gas pressure (Pa) accepted 2004.2918
+gas pressure (Pa) accepted 2004.9049
+meniscus 2667.2737842649949 -8.348870434485334e-05 0.00010412590157622697
+recenter 2.2778960484148754e-06
+{'pressure_pa': 2004.904888888889, 'cavity_m3': 4.717500602301028e-12, 'mean_J': 1.000000000000019, 'rms_J_error': np.float64(0.00961241882971169), 'liquid_pressure_pa': 2667.273784264995}
+Solving 2255.52 Pa at 5% fill
+gas pressure (Pa) accepted 2129.9049
+gas pressure (Pa) accepted 2254.9049
+gas pressure (Pa) accepted 2255.518
+meniscus 2927.5653428945247 -8.5855014483538945e-05 0.00010645578484526714
+recenter 2.3604700314970604e-06
+{'pressure_pa': 2255.518, 'cavity_m3': 5.043505971909382e-12, 'mean_J': 1.0000000000000164, 'rms_J_error': np.float64(0.011284155414048102), 'liquid_pressure_pa': 2927.5653428945247}
+finished=2026-12-23T10:37:23.246749+00:00 exit=0
