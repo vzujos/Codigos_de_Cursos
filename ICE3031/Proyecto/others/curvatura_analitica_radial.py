@@ -59,6 +59,11 @@ def resolver_sistema(R: float, Phi: float, theta: float, tol: float = 1e-12):
   return k_sol, k_sol * R, alpha, beta, L_theta
 
 
+def phi_actual_con_liquido_conservado(Phi_ref: float, deformacion: float) -> float:
+  """Calcula Phi conservando la fracción líquida inferior, que corresponde a 1 - Phi."""
+  return 1.0 - (1.0 - Phi_ref) / deformacion**3
+
+
 def puntos_arco_interior(
     R: float, Rf: float, alpha: float, beta: float, n: int = 300
 ):
@@ -84,7 +89,9 @@ def puntos_arco_interior(
 
 
 def crear_grafico_interactivo():
-  R_init = 10.0
+  R_ref = 10.0
+  deformacion_init = 1.0
+  deformacion_max = 1.5
   theta_deg_init = 60.0
   Phi_init = 0.25
 
@@ -126,16 +133,37 @@ def crear_grafico_interactivo():
   ax.legend(loc="lower right", framealpha=0.9)
 
   def actualizar(_=None):
-    R = slider_R.val
+    deformacion = slider_deformacion.val
+    R = deformacion * R_ref
     theta_deg = slider_theta.val
-    Phi = slider_Phi.val
+    Phi_ref = slider_Phi.val
+    Phi = phi_actual_con_liquido_conservado(Phi_ref, deformacion)
     theta = np.radians(theta_deg)
 
-    k, Rf, alpha, beta, L_theta = resolver_sistema(R, Phi, theta)
+    linea_circulo.set_data(R * np.cos(t_circ), R * np.sin(t_circ))
+
+    if Phi <= 0.0:
+      linea_arco.set_data([], [])
+      linea_cuerda.set_data([], [])
+      tangente_pared.set_data([], [])
+      tangente_arco.set_data([], [])
+      arco_theta.set_data([], [])
+      puntos_corte.set_data([], [])
+      parche_superior.set_xy(np.empty((0, 2)))
+      parche_inferior.set_xy(np.empty((0, 2)))
+      texto_info.set_text(
+          f"θ = {theta_deg:.0f}°    Φ_ref = {Phi_ref:.3f}\n"
+          f"R = {R:.1f}    λ = {deformacion:.2f}\n"
+          f"Φ_actual = {Phi:.3f}\n"
+          "El volumen azul llena o excede la cavidad"
+      )
+      fig.canvas.draw_idle()
+      return
+
+    _, Rf, alpha, beta, _ = resolver_sistema(R, Phi, theta)
     x_arc, y_arc, h, y0 = puntos_arco_interior(R, Rf, alpha, beta)
 
     # Círculo exterior, menisco y cuerda
-    linea_circulo.set_data(R * np.cos(t_circ), R * np.sin(t_circ))
     linea_arco.set_data(x_arc, y_arc)
     linea_cuerda.set_data([-h, h], [y0, y0])
     puntos_corte.set_data([-h, h], [y0, y0])
@@ -181,40 +209,52 @@ def crear_grafico_interactivo():
       color_arco = "#059669"
       estado = "Recta horizontal (|R_f| → ∞)"
       rf_str = "∞"
+      curvatura_str = "0"
     elif Rf > 0:
       color_arco = "#2563eb"
       estado = "Curvatura hacia abajo (R_f > 0)"
       rf_str = f"{Rf:.3f}"
+      curvatura_str = f"{1.0 / Rf:.5f}"
     else:
       color_arco = "#d97706"
       estado = "Curvatura hacia arriba (R_f < 0)"
       rf_str = f"{Rf:.3f}"
+      curvatura_str = f"{1.0 / Rf:.5f}"
 
     linea_arco.set_color(color_arco)
     parche_inferior.set_facecolor(color_arco)
 
     texto_info.set_text(
-        f"θ = {theta_deg:.0f}°    Φ = {Phi:.3f}\n"
-        f"R = {R:.1f}    R_f = {rf_str}\n"
+      f"θ = {theta_deg:.0f}°    Φ_ref = {Phi_ref:.3f}\n"
+        f"R = {R:.1f}    λ = {deformacion:.2f}\n"
+      f"Φ_actual = {Phi:.3f}\n"
+        f"R_f = {rf_str}    κ = {curvatura_str}\n"
         f"{estado}"
     )
 
-    margen = 1.22 * R
+    margen = 1.22 * deformacion_max * R_ref
     ax.set_xlim(-margen, margen)
     ax.set_ylim(-margen, margen)
     fig.canvas.draw_idle()
 
   ax_Phi = plt.axes([0.18, 0.13, 0.68, 0.03])
   ax_theta = plt.axes([0.18, 0.08, 0.68, 0.03])
-  ax_R = plt.axes([0.18, 0.03, 0.68, 0.03])
+  ax_deformacion = plt.axes([0.18, 0.03, 0.68, 0.03])
 
-  slider_Phi = Slider(ax_Phi, "Φ", 0.01, 0.99, valinit=Phi_init, valstep=0.005)
+  slider_Phi = Slider(ax_Phi, "Φ_ref", 0.01, 0.99, valinit=Phi_init, valstep=0.005)
   slider_theta = Slider(ax_theta, "θ (°)", 15.0, 165.0, valinit=theta_deg_init, valstep=1.0)
-  slider_R = Slider(ax_R, "R", 1.0, 50.0, valinit=R_init, valstep=1.0)
+  slider_deformacion = Slider(
+      ax_deformacion,
+      "Deformación radial λ",
+      0.5,
+      deformacion_max,
+      valinit=deformacion_init,
+      valstep=0.01,
+  )
 
   slider_Phi.on_changed(actualizar)
   slider_theta.on_changed(actualizar)
-  slider_R.on_changed(actualizar)
+  slider_deformacion.on_changed(actualizar)
 
   actualizar()
   plt.show()
