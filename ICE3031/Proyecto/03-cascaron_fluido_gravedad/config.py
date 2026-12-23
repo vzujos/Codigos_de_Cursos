@@ -12,13 +12,14 @@ class SimulationConfig:
 
     ri: float = 100e-6
     ro: float = 100e-6 + 20e-6
-    mu: float = 10.33e3
+    mu: float = 1.13e3 # 10.33e3
+    beta: float = 7.5
     rho: float = 1.1e3
     p_ext: float = 0.0
     p_g_max: float = 23 * 98.066 # La presion maxima esta definida segun el grafico de main.ipynb, asumiendo que se deforma radialmente. hasta ahora funciona
     B: tuple = (0.0, 0.0, -9.81)
     n_load_steps: int = 10
-    mesh_size: float = 1.8e-5 / 3
+    mesh_size: float = 1e-8
     output_dir: Path = Path("resultados")
     quadrature_degree: int = 5
 
@@ -41,9 +42,9 @@ class SimulationConfig:
         return {
             "snes_type": "newtonls",
             "snes_linesearch_type": "bt",
-            "snes_rtol": 1.0e-8,
-            "snes_atol": 1.0e-10,
-            "snes_max_it": 40, # lo cambie a 60 despues
+            "snes_rtol": 1.0e-9,
+            "snes_atol": 1.0e-11,
+            "snes_max_it": 40,
             "snes_error_if_not_converged": True,
             "ksp_type": "preonly",
             "pc_type": "lu",

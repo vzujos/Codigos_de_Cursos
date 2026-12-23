@@ -1,0 +1,33 @@
+started=2026-12-23T12:22:15.556092+00:00
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 0.00 Pa at 0% fill
+recenter -2.0024071572876788e-06
+{'pressure_pa': 0.0, 'cavity_m3': 4.145788756609667e-12, 'mean_J': 0.9999999999996351, 'rms_J_error': np.float64(0.00017978440177850283), 'liquid_pressure_pa': nan}
+Solving 250.61 Pa at 0% fill
+recenter -8.4916792239916215e-06
+{'pressure_pa': 250.61311111111112, 'cavity_m3': 5.575615202635439e-12, 'mean_J': 0.9999999996020763, 'rms_J_error': np.float64(0.0012309476032775308), 'liquid_pressure_pa': nan}
+Solving 501.23 Pa at 0% fill
+recenter -1.1155177680908382e-05
+{'pressure_pa': 501.22622222222225, 'cavity_m3': 6.20197161485084e-12, 'mean_J': 0.9999999999999294, 'rms_J_error': np.float64(0.0024715517733669553), 'liquid_pressure_pa': nan}
+Solving 751.84 Pa at 0% fill
+recenter -1.2708049155299103e-05
+{'pressure_pa': 751.8393333333333, 'cavity_m3': 6.566124138000756e-12, 'mean_J': 0.9999999957709064, 'rms_J_error': np.float64(0.0036503166739629157), 'liquid_pressure_pa': nan}
+Solving 1002.45 Pa at 0% fill
+recenter -1.3797475738678974e-05
+{'pressure_pa': 1002.4524444444445, 'cavity_m3': 6.820514387921443e-12, 'mean_J': 0.9999999999999787, 'rms_J_error': np.float64(0.0047193065825156715), 'liquid_pressure_pa': nan}
+Solving 1253.07 Pa at 0% fill
+recenter -1.4634109041657674e-05
+{'pressure_pa': 1253.0655555555556, 'cavity_m3': 7.015285084316951e-12, 'mean_J': 0.9999999978929266, 'rms_J_error': np.float64(0.005693714216194321), 'liquid_pressure_pa': nan}
+Solving 1503.68 Pa at 0% fill
+recenter -1.531199247888203e-05
+{'pressure_pa': 1503.6786666666667, 'cavity_m3': 7.1727632691098634e-12, 'mean_J': 0.9999999996435592, 'rms_J_error': np.float64(0.006590954828601485), 'liquid_pressure_pa': nan}
+Solving 1754.29 Pa at 0% fill
+recenter -1.5881109774040883e-05
+{'pressure_pa': 1754.291777777778, 'cavity_m3': 7.304771264395026e-12, 'mean_J': 0.999999999917904, 'rms_J_error': np.float64(0.007424780066376887), 'liquid_pressure_pa': nan}
+Solving 2004.90 Pa at 0% fill
+recenter -1.6371141513205461e-05
+{'pressure_pa': 2004.904888888889, 'cavity_m3': 7.418305310048339e-12, 'mean_J': 0.9999999999764931, 'rms_J_error': np.float64(0.008205615338990451), 'liquid_pressure_pa': nan}
+Solving 2255.52 Pa at 0% fill
+recenter -1.6801129794594029e-05
+{'pressure_pa': 2255.518, 'cavity_m3': 7.517841208710281e-12, 'mean_J': 0.999999999992089, 'rms_J_error': np.float64(0.008941425209011117), 'liquid_pressure_pa': nan}
+finished=2026-12-23T12:22:18.861241+00:00 exit=0

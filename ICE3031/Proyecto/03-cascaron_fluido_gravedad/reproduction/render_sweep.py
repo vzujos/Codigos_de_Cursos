@@ -102,8 +102,8 @@ faces = {"analytic":"#e9eef2",
          "fill0.1":"#556912",
          "fill0.35":"#3861bb"}
 
-cmap = matplotlib.colormaps['Blues_r']
-cmap_faces = matplotlib.colormaps['Blues_r']
+cmap = matplotlib.colormaps['tab10']
+cmap_faces = matplotlib.colormaps['tab10']
 colors = cmap(np.linspace(0, 1, len(fills)+2))
 colors_faces = cmap_faces(np.linspace(0, 1, len(fills)+2))
 
@@ -122,7 +122,7 @@ def label_case(case):
         return f"0% fluid"
     fill = int(100*float(fill))
     if not data[case]["rows"]:
-        return f"{fill}% fluid (no converged)"
+        return f"{fill}% fluid (no data)"
     return f"{fill}% fluid"
 
 
@@ -146,7 +146,7 @@ def plot_curves():
            ylabel=r"Volumen interno $V/V_0$ [-]",
            xlabel=r"Presión $\Delta p$ [cmH$_2$O]")
     ax.xaxis.set_major_locator(MultipleLocator(5))
-    ax.grid(True,color="#e6ecf0",lw=.6)
+    ax.grid(True,lw=.6)
 
     right = ax.secondary_yaxis("right",functions=(lambda volume_ratio:V0*volume_ratio*1e9,lambda volume_uL:volume_uL/(V0*1e9)))
     right.set_ylabel(r"Volumen interno $V_{\mathrm{int}}$ [$\mu$L]")

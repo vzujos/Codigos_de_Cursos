@@ -13,10 +13,11 @@ def fraction_group(fraction: float) -> str:
 
 def fraction_options(fraction: float) -> list[str]:
     options = ["--fill", f"{fraction:0.2f}", "--start", "1", "--balanced"]
-    if 0.40 <= fraction <= 0.80:
-        options += ["--descending", "--startup", "fraction"]
-    elif fraction <= 0.10:
-        options += ["--startup", "fraction"]
-    elif fraction == 0.25:
+    if fraction == 0.25:
         options = ["--fill", ".25", "--start", "1"]
+    elif 0.01 <= fraction <= 0.80:
+        options += ["--descending", "--startup", "fraction"]
+    #elif fraction <= 0.10:
+    #    options += ["--startup", "fraction"]
+    
     return options

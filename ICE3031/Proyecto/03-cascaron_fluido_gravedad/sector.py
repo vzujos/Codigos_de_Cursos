@@ -6,13 +6,14 @@ from typing import Any
 
 import numpy as np
 import ufl
-from config import SectorConfig
 from dolfinx import default_scalar_type, fem
 from dolfinx import mesh as dmesh
-from fluid import build_fluid_coupling
-from mechanics import build_mechanical_forms, build_nonlinear_problem
 from mpi4py import MPI
 from petsc4py import PETSc
+
+from config import SectorConfig
+from fluid import build_fluid_coupling
+from mechanics import build_mechanical_forms, build_nonlinear_problem
 from simulation import SimulationCase
 from utils import (
     AZIM1_TAG,
@@ -128,6 +129,7 @@ def build_sector_problem(
     v = ufl.dot(T, w_test)
 
     mu = fem.Constant(mesh, default_scalar_type(config.mu))
+    beta = fem.Constant(mesh, default_scalar_type(config.beta))
     rho = fem.Constant(mesh, default_scalar_type(config.rho))
     fluid_enabled = config.fluid_fraction > 0.0
     p_inner = fem.Constant(mesh, default_scalar_type(config.p_ext if not fluid_enabled else 0.0))
@@ -141,6 +143,7 @@ def build_sector_problem(
         q=q,
         p_s=p_s,
         mu=mu,
+        beta=beta,
         rho=rho,
         p_inner=p_inner_for_forms,
         p_outer=p_outer,

@@ -1,0 +1,119 @@
+started=2026-12-23T12:22:15.534225+00:00
+Malla: fraccion=1/16, 292 tetraedros, 140 vertices
+Solving 2255.52 Pa at 1% fill
+traction scale accepted 0.06
+traction scale accepted 0.12
+traction scale accepted 0.18
+traction scale accepted 0.24
+traction scale accepted 0.3
+traction scale accepted 0.36
+traction scale accepted 0.42
+traction scale accepted 0.48
+traction scale accepted 0.54
+traction scale accepted 0.6
+traction scale accepted 0.66
+traction scale accepted 0.72
+traction scale accepted 0.78
+traction scale accepted 0.84
+traction scale accepted 0.9
+traction scale accepted 0.96
+traction scale accepted 1
+meniscus 3854.5686732738641 -0.0001087364403275139 0.00011796158650821482
+recenter 4.1817837958818419e-06
+{'pressure_pa': 2255.518, 'cavity_m3': 6.8633328968697685e-12, 'mean_J': 1.0000000000000264, 'rms_J_error': np.float64(0.007264569838484914), 'liquid_pressure_pa': 3854.568673273864}
+Solving 2004.90 Pa at 1% fill
+gas pressure (Pa) accepted 2130.518
+gas pressure (Pa) accepted 2005.518
+gas pressure (Pa) accepted 2004.9049
+meniscus 3776.5749855839704 -0.0001084059184099187 0.00011655174717470018
+recenter 3.8731721483240797e-06
+{'pressure_pa': 2004.904888888889, 'cavity_m3': 6.6210664133736515e-12, 'mean_J': 1.0000000000000313, 'rms_J_error': np.float64(0.006100885517949256), 'liquid_pressure_pa': 3776.5749855839704}
+Solving 1754.29 Pa at 1% fill
+gas pressure (Pa) accepted 1879.9049
+gas pressure (Pa) accepted 1754.9049
+gas pressure (Pa) accepted 1754.2918
+meniscus 3909.2368899985559 -0.00010806608814734187 0.00011439932201823707
+recenter 5.7908949031822617e-06
+{'pressure_pa': 1754.291777777778, 'cavity_m3': 6.246354462039234e-12, 'mean_J': 1.0000000000000109, 'rms_J_error': np.float64(0.005138316611787401), 'liquid_pressure_pa': 3909.236889998556}
+Solving 1503.68 Pa at 1% fill
+gas pressure (Pa) accepted 1629.2918
+liquid bracket p_g=1504.29 scale=1.0000 V_cav/V_f=111.7923407 errors/V_f=[+3.6772264e-01, +1.0741273e+02]
+gas pressure (Pa) retry from 1629.2918; trial 1504.2918; step 62.5; f(a) and f(b) must have different signs
+gas pressure (Pa) accepted 1566.7918
+gas pressure (Pa) accepted 1503.6787
+meniscus 6092.2289702812313 -0.00010631636957058799 0.00010838047875869115
+recenter 2.8424765068762589e-05
+{'pressure_pa': 1503.6786666666667, 'cavity_m3': 4.633067644554386e-12, 'mean_J': 1.0000000000000084, 'rms_J_error': np.float64(0.0059747043398244186), 'liquid_pressure_pa': 6092.228970281231}
+Solving 1253.07 Pa at 1% fill
+gas pressure (Pa) accepted 1378.6787
+gas pressure (Pa) retry from 1378.6787; trial 1253.6787; step 62.5; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1316.1787
+gas pressure (Pa) retry from 1316.1787; trial 1253.0656; step 43.75; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) retry from 1316.1787; trial 1272.4287; step 21.875; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) retry from 1316.1787; trial 1294.3037; step 10.9375; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1305.2412
+gas pressure (Pa) retry from 1305.2412; trial 1289.9287; step 7.65625; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1297.5849
+gas pressure (Pa) retry from 1297.5849; trial 1286.8662; step 5.359375; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1292.2255
+gas pressure (Pa) accepted 1284.7224
+gas pressure (Pa) retry from 1284.7224; trial 1274.218; step 5.2521875; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) retry from 1284.7224; trial 1279.4702; step 2.6260937; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1282.0963
+gas pressure (Pa) accepted 1278.4198
+gas pressure (Pa) retry from 1278.4198; trial 1273.2726; step 2.5735719; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1275.8462
+gas pressure (Pa) retry from 1275.8462; trial 1272.2432; step 1.8015003; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1274.0447
+gas pressure (Pa) retry from 1274.0447; trial 1271.5226; step 1.2610502; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1272.7837
+gas pressure (Pa) accepted 1271.0182
+gas pressure (Pa) retry from 1271.0182; trial 1268.5465; step 1.2358292; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1269.7824
+gas pressure (Pa) retry from 1269.7824; trial 1268.0522; step 0.86508045; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1268.9173
+gas pressure (Pa) accepted 1267.7062
+gas pressure (Pa) retry from 1267.7062; trial 1266.0106; step 0.84777884; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1266.8584
+gas pressure (Pa) accepted 1265.6715
+gas pressure (Pa) retry from 1265.6715; trial 1264.0099; step 0.83082326; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1264.8407
+gas pressure (Pa) retry from 1264.8407; trial 1263.6775; step 0.58157628; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1264.2591
+gas pressure (Pa) accepted 1263.4449
+gas pressure (Pa) retry from 1263.4449; trial 1262.305; step 0.56994476; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1262.875
+gas pressure (Pa) accepted 1262.077
+gas pressure (Pa) retry from 1262.077; trial 1260.9599; step 0.55854586; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1261.5185
+gas pressure (Pa) accepted 1260.7365
+gas pressure (Pa) retry from 1260.7365; trial 1259.6418; step 0.54737495; No convergio el acoplamiento solido-fluido.
+gas pressure (Pa) accepted 1260.1891
+gas pressure (Pa) retry from 1260.1891; trial 1259.4228; step 0.38316246; No convergio el acoplamiento solido-fluido.
+Stalled at 1253.06556 Pa: SNES reason=2 iterations=1 residual=2.89134e-14
+finished=2026-12-23T12:28:38.995265+00:00 exit=1
+Traceback (most recent call last):
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 147, in advance
+    converge_coupling(problem,sync_solution)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 227, in converge_coupling
+    raise RuntimeError("No convergio el acoplamiento solido-fluido.")
+RuntimeError: No convergio el acoplamiento solido-fluido.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 107, in <module>
+    main()
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 100, in main
+    run(args)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/solve_case.py", line 52, in run
+    case.solve_load(float(pressure))
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/sector.py", line 215, in solve_load
+    fluid_coupling.solve_load(problem, pressure_value, sync_solution)
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 176, in solve_with_fill_continuation
+    advance(problem,sync_solution,p_g,pressure_value,125.0,0.5,"gas pressure (Pa)")
+  File "/home/vzujo/Codes/Codigos_de_Cursos/ICE3031/Proyecto/03-cascaron_fluido_gravedad/reproduction/coupling.py", line 157, in advance
+    raise RuntimeError(f"{label} stalled at {old:.8g} moving toward {target:.8g}") from error
+RuntimeError: gas pressure (Pa) stalled at 1260.1891 moving toward 1253.0656

@@ -41,6 +41,7 @@ def build_mechanical_forms(
     q: Any,
     p_s: fem.Function,
     mu: fem.Constant,
+    beta: fem.Constant,
     rho: fem.Constant,
     p_inner: fem.Constant,
     p_outer: fem.Constant,
@@ -63,10 +64,10 @@ def build_mechanical_forms(
     N = ufl.FacetNormal(mesh)
 
     # Neo-Hooke incomprensible: P = mu*F - p_s*cof(F).
-    P = mu * F - p_s * cofF
+    #P = mu * F - p_s * cofF
     # Exponencial de Ogden: W = mu/(2*beta)*(exp(beta*(I1-3))-1) - p_s*(J-1), P = mu*exp(beta*(I1-3))*F - p_s*cof(F)
-    #I1 = ufl.inner(F, F)
-    #P = mu * ufl.exp(beta * (I1 - 3.0)) * F - p_s * cofF
+    I1 = ufl.inner(F, F)
+    P = mu * ufl.exp(beta * (I1 - 3.0)) * F - p_s * cofF
 
     metadata = {"quadrature_degree": quadrature_degree}
     dx = ufl.Measure("dx", domain=mesh, metadata=metadata)
