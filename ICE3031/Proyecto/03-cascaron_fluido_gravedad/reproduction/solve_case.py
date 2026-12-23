@@ -83,16 +83,16 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output",type=Path)
     parser.add_argument("--fill",type=float,required=True)
-    parser.add_argument("--mesh-size",type=float,default=18e-6)
+    parser.add_argument("--mesh-size",type=float,default=18e-6) # SectorConfig.mesh_size
     parser.add_argument("--contact-width",type=float)
     parser.add_argument("--startup",choices=("ramp","fraction"),default="ramp")
     parser.add_argument("--balanced",action="store_true")
     parser.add_argument("--start",type=int,default=0)
-    parser.add_argument("--stop",type=int,default=10)
+    parser.add_argument("--stop",type=int,default=SectorConfig.n_load_steps)
     parser.add_argument("--descending",action="store_true")
     parser.add_argument("--save-coefficients",action="store_true")
     args=parser.parse_args()
-    if not (0<=args.fill<1 and 0<=args.start<args.stop<=10):
+    if not (0<=args.fill<1 and 0<=args.start<args.stop<=SectorConfig.n_load_steps):
         parser.error("Use 0 <= fill < 1 and 0 <= start < stop <= 10.")
     print(f"started={datetime.now(UTC).isoformat()}",flush=True)
     status=1

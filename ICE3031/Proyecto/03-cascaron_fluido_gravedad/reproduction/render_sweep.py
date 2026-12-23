@@ -77,7 +77,7 @@ for case in case_names:
 dry = data["dry"]
 pressures = sorted(dry["rows"])
 loads = pressures[3:]
-assert len(pressures)==10 and len(loads)==7
+#assert len(pressures)==10 and len(loads)==7
 for case in case_names[1:]:
     candidate = data[case]
     if candidate["sector"]:
@@ -145,8 +145,8 @@ def plot_curves():
            xlim=(-.55,24.3),
            ylabel=r"Volumen interno $V/V_0$ [-]",
            xlabel=r"Presión $\Delta p$ [cmH$_2$O]")
-    ax.xaxis.set_major_locator(MultipleLocator(5))
-    ax.grid(True,lw=.6)
+    ax.xaxis.set_major_locator(MultipleLocator(1))
+    ax.grid(True,lw=.5)
 
     right = ax.secondary_yaxis("right",functions=(lambda volume_ratio:V0*volume_ratio*1e9,lambda volume_uL:volume_uL/(V0*1e9)))
     right.set_ylabel(r"Volumen interno $V_{\mathrm{int}}$ [$\mu$L]")
@@ -155,7 +155,7 @@ def plot_curves():
 
     top = ax.secondary_xaxis("top",functions=(lambda y:y*pa_per_cmh2o/mu,lambda r:r*mu/pa_per_cmh2o))
     top.set_xlabel(r"Presión $\Delta p/\mu$ [-]")
-    top.xaxis.set_major_locator(MultipleLocator(.05))
+    top.xaxis.set_major_locator(MultipleLocator(.2))
 
     handles,labels = ax.get_legend_handles_labels()
     ax.legend(handles,labels,loc="upper center", ncol=3,frameon=False,fontsize=8.3,columnspacing=1.4)
@@ -205,8 +205,10 @@ for i,p in enumerate(loads):
         plt.close(fig)
 
 images=[Image.open(frames/f"stacked-{i:02}.png").convert("RGB") for i in range(len(loads))]
-images[0].save(output/"inflation-fill-stacked.gif",save_all=True,append_images=images[1:],
-                duration=[1100]*6+[1900],loop=0,optimize=True)
+durations = [1100] * len(images)
+if durations:
+    durations[-1] = 1900
+images[0].save(output/"inflation-fill-stacked.gif",save_all=True,append_images=images[1:],duration=durations,loop=0,optimize=True)
 
 with (output/"inflation-fill-sweep.csv").open("w",newline="") as stream:
     writer=csv.writer(stream)

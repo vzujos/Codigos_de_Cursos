@@ -18,8 +18,8 @@ class SimulationConfig:
     p_ext: float = 0.0
     p_g_max: float = 23 * 98.066 # La presion maxima esta definida segun el grafico de main.ipynb, asumiendo que se deforma radialmente. hasta ahora funciona
     B: tuple = (0.0, 0.0, -9.81)
-    n_load_steps: int = 10
-    mesh_size: float = 1e-8
+    n_load_steps: int = 20
+    mesh_size: float = 1e-7 / 2
     output_dir: Path = Path("resultados")
     quadrature_degree: int = 5
 
