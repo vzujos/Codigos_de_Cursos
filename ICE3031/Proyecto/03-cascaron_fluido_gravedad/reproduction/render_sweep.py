@@ -170,7 +170,7 @@ def sections(p):
         row,col = i//4, i%4
         ax=fig.add_subplot(grid[row,col])
         case_title = "Analytical" if key=="analytic" else label_case(key)
-        ax.set_title(case_title,fontsize=11,color=colors[key],pad=4)
+        ax.set_title(case_title,fontsize=10,color="black",pad=4)
         if key == "analytic":
             ci = analytic[p]
             ro = np.cbrt(Re**3 + (ci**3-1)*Ri**3)*1e6
@@ -222,7 +222,6 @@ with (output/"inflation-fill-sweep.csv").open("w",newline="") as stream:
             state=case["rows"].get(p)
             if state:
                 v=cavity_ratio(case,p)
-                writer.writerow((fill,case["attempt"],p,p/pa_per_cmh2o,"converged",v,np.cbrt(v),state["cavity_m3"],
-                                 state["liquid_pressure_pa"] if fill else "",state["mean_J"],state["rms_J_error"]))
+                writer.writerow((fill,case["attempt"],p,p/pa_per_cmh2o,"converged",v,np.cbrt(v),state["cavity_m3"],state["liquid_pressure_pa"] if fill else "",state["mean_J"],state["rms_J_error"]))
             else:
                 writer.writerow((fill,case["attempt"],p,p/pa_per_cmh2o,"no converged state","","","","","",""))

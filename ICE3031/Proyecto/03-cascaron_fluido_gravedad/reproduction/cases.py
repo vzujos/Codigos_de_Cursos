@@ -1,6 +1,6 @@
 """Shared liquid-fraction configuration for reproduction sweeps."""
 
-LIQUID_FRACTIONS = (0.10, 0.25, 0.35, 0.50, 0.75, 0.85)
+LIQUID_FRACTIONS = (0.01, 0.05, 0.10, 0.25, 0.40, 0.50, 0.60)
 
 
 def fraction_group(fraction: float) -> str:
