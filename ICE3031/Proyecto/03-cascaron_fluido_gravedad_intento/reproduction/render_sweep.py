@@ -103,10 +103,13 @@ faces = {"analytic":"#e9eef2",
          "fill0.35":"#3861bb"}
 
 cmap = matplotlib.colormaps['Blues_r']
+cmap_faces = matplotlib.colormaps['Blues_r']
 colors = cmap(np.linspace(0, 1, len(fills)+2))
+colors_faces = cmap_faces(np.linspace(0, 1, len(fills)+2))
 
 _case_names = ("analytic", "dry", *(f"fill{fill}" for fill in sorted((*fills,*extra_fills))))
 colors = {name:colors[i] for i, name in enumerate(_case_names)}
+faces = {name:colors_faces[i] for i, name in enumerate(_case_names)}
 
 
 def cavity_ratio(run,p):
@@ -117,48 +120,51 @@ def label_case(case):
     fill = case.removeprefix("fill")
     if case=="dry":
         return f"0% fluid"
+    fill = int(100*float(fill))
     if not data[case]["rows"]:
-        return f"{100*float(fill)}% fluid (no converged)"
-    return f"{100*float(fill)}% fluid"
+        return f"{fill}% fluid (no converged)"
+    return f"{fill}% fluid"
 
 
 def plot_curves():
     fig,ax = plt.subplots(figsize=(8.6,5.75))
-    fig.subplots_adjust(left=.13,right=.86,top=.715 if extra_fills else .735,bottom=.2)
 
-    ax.plot(curve_c**3,curve_p,"--",color=colors["analytic"],lw=1.5,label="Analytical")
+    ax.plot(curve_p,curve_c**3,"--",color=colors["analytic"],lw=1.5,label="Analytical")
     for name in case_names:
         case = data[name]
         joints = [(cavity_ratio(case,p),p/pa_per_cmh2o) if p in case["rows"] else (np.nan,np.nan)
                   for p in pressures]
         x,y = np.asarray(joints).T
         if case["rows"]:
-            ax.plot(x,y,"o-",ms=4,lw=1.25,color=colors[name],label=label_case(name))
+            ax.plot(y,x,"o-",ms=4,lw=1.25,color=colors[name],label=label_case(name))
         else:
             ax.plot([],[],linestyle="none",color=colors[name],label=label_case(name))
 
     observed = [cavity_ratio(data[n],p) for n in case_names for p in data[n]["rows"]]
-    ax.set(xlim=(min(min(observed)-.02,.98),max(max(observed),analytic[pressures[-1]]**3)+.022),
-           ylim=(-.55,24.3),
-           xlabel=r"Volumen interno relativo $V/V_0$ [-]",
-           ylabel=r"Presión $p_i-p_{\mathrm{ext}}$ [cmH$_2$O]")
-    ax.yaxis.set_major_locator(MultipleLocator(5))
+    ax.set(ylim=(min(min(observed)-.02,.98),max(max(observed),analytic[pressures[-1]]**3)+.022),
+           xlim=(-.55,24.3),
+           ylabel=r"Volumen interno $V/V_0$ [-]",
+           xlabel=r"Presión $\Delta p}$ [cmH$_2$O]")
+    ax.xaxis.set_major_locator(MultipleLocator(5))
     ax.grid(True,color="#e6ecf0",lw=.6)
-    top = ax.secondary_xaxis("top",functions=(lambda volume_ratio:V0*volume_ratio*1e9,lambda volume_uL:volume_uL/(V0*1e9)))
-    top.set_xlabel(r"Volumen interno $V_{\mathrm{int}}$ [$\mu$L]")
-    top.xaxis.set_major_locator(MultipleLocator(.001))
-    top.xaxis.set_major_formatter(FormatStrFormatter("%.3f"))
-    right = ax.secondary_yaxis("right",functions=(lambda y:y*pa_per_cmh2o/mu,lambda r:r*mu/pa_per_cmh2o))
-    right.set_ylabel(r"Presión $\Delta p/\mu$ [-]")
-    right.yaxis.set_major_locator(MultipleLocator(.05))
+
+    right = ax.secondary_yaxis("right",functions=(lambda volume_ratio:V0*volume_ratio*1e9,lambda volume_uL:volume_uL/(V0*1e9)))
+    right.set_ylabel(r"Volumen interno $V_{\mathrm{int}}$ [$\mu$L]")
+    right.yaxis.set_major_locator(MultipleLocator(.001))
+    right.yaxis.set_major_formatter(FormatStrFormatter("%.3f"))
+
+    top = ax.secondary_xaxis("top",functions=(lambda y:y*pa_per_cmh2o/mu,lambda r:r*mu/pa_per_cmh2o))
+    top.set_xlabel(r"Presión $\Delta p/\mu$ [-]")
+    top.xaxis.set_major_locator(MultipleLocator(.05))
+
     handles,labels = ax.get_legend_handles_labels()
-    fig.legend(handles,labels,loc="upper center",bbox_to_anchor=(.495,.921), ncol=3,frameon=False,fontsize=8.3,columnspacing=1.4)
+    ax.legend(handles,labels,loc="upper center", ncol=3,frameon=False,fontsize=8.3,columnspacing=1.4)
     return fig
 
 
 def sections(p):
     fig = plt.figure(figsize=(8.1,6.8))
-    grid = fig.add_gridspec(3, 4)#,left=.16,right=.965,bottom=.075,top=.89,wspace=.08,hspace=.24)
+    grid = fig.add_gridspec(3, 4)
     fig.suptitle(f"{p/pa_per_cmh2o:.2f} cmH₂O")
     for i,key in enumerate(_case_names):
         row,col = i//4, i%4
