@@ -9,15 +9,15 @@ from typing import Any
 import dolfinx.fem.petsc
 import numpy as np
 import ufl
-from config import SimulationConfig
 from dolfinx import default_scalar_type, fem
+
+from config import SimulationConfig
 from utils import INNER_TAG, OUTER_TAG
 
 
 @dataclass
 class MechanicalForms:
     """Expresiones UFL comunes y formas de postproceso."""
-
     R_u: Any
     R_p: Any
     F: Any
@@ -64,6 +64,9 @@ def build_mechanical_forms(
 
     # Neo-Hooke incomprensible: P = mu*F - p_s*cof(F).
     P = mu * F - p_s * cofF
+    # Exponencial de Ogden: W = mu/(2*beta)*(exp(beta*(I1-3))-1) - p_s*(J-1), P = mu*exp(beta*(I1-3))*F - p_s*cof(F)
+    #I1 = ufl.inner(F, F)
+    #P = mu * ufl.exp(beta * (I1 - 3.0)) * F - p_s * cofF
 
     metadata = {"quadrature_degree": quadrature_degree}
     dx = ufl.Measure("dx", domain=mesh, metadata=metadata)
