@@ -60,8 +60,8 @@ def resolver_sistema(R: float, Phi: float, theta: float, tol: float = 1e-12):
 
 
 def phi_actual_con_liquido_conservado(Phi_ref: float, deformacion: float) -> float:
-  """Calcula Phi conservando la fracción líquida inferior, que corresponde a 1 - Phi."""
-  return 1.0 - (1.0 - Phi_ref) / deformacion**3
+  """Fracción líquida actual al conservar el volumen definido por Phi_ref."""
+  return Phi_ref / deformacion**3
 
 
 def puntos_arco_interior(
@@ -94,6 +94,7 @@ def crear_grafico_interactivo():
   deformacion_max = 1.5
   theta_deg_init = 60.0
   Phi_init = 0.25
+  deformacion_min_init = Phi_init ** (1.0 / 3.0)
 
   fig, ax = plt.subplots(figsize=(7.6, 8.4))
   plt.subplots_adjust(bottom=0.25)
@@ -142,7 +143,7 @@ def crear_grafico_interactivo():
 
     linea_circulo.set_data(R * np.cos(t_circ), R * np.sin(t_circ))
 
-    if Phi <= 0.0:
+    if Phi >= 1.0 - 1e-12:
       linea_arco.set_data([], [])
       linea_cuerda.set_data([], [])
       tangente_pared.set_data([], [])
@@ -155,7 +156,7 @@ def crear_grafico_interactivo():
           f"θ = {theta_deg:.0f}°    Φ_ref = {Phi_ref:.3f}\n"
           f"R = {R:.1f}    λ = {deformacion:.2f}\n"
           f"Φ_actual = {Phi:.3f}\n"
-          "El volumen azul llena o excede la cavidad"
+          "El volumen azul llena la cavidad"
       )
       fig.canvas.draw_idle()
       return
@@ -246,13 +247,25 @@ def crear_grafico_interactivo():
   slider_deformacion = Slider(
       ax_deformacion,
       "Deformación radial λ",
-      0.5,
+      deformacion_min_init,
       deformacion_max,
       valinit=deformacion_init,
       valstep=0.01,
   )
 
-  slider_Phi.on_changed(actualizar)
+  def ajustar_limite_deformacion(_=None):
+    deformacion_min = slider_Phi.val ** (1.0 / 3.0)
+    slider_deformacion.valmin = deformacion_min
+    slider_deformacion.ax.set_xlim(deformacion_min, slider_deformacion.valmax)
+    slider_deformacion.track.set_x(deformacion_min)
+    slider_deformacion.track.set_width(slider_deformacion.valmax - deformacion_min)
+
+    if slider_deformacion.val < deformacion_min:
+      slider_deformacion.set_val(deformacion_min)
+    else:
+      actualizar()
+
+  slider_Phi.on_changed(ajustar_limite_deformacion)
   slider_theta.on_changed(actualizar)
   slider_deformacion.on_changed(actualizar)
 
