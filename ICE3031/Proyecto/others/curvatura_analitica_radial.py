@@ -11,7 +11,7 @@ def resolver_sistema(R: float, Phi: float, theta: float, tol: float = 1e-12):
 
   if abs(leq - L_theta) < 1e-9:  # curvatura nula, |R_f| -> inf
     alpha = np.pi - theta
-    return (np.inf, np.inf, alpha, 0.0, L_theta)
+    return (np.inf, np.inf, alpha, 0.0)
   
   if leq < L_theta:
     sigma, k_positivo = 1.0, True  # R_f > 0 (curvatura hacia abajo)
@@ -48,10 +48,9 @@ def resolver_sistema(R: float, Phi: float, theta: float, tol: float = 1e-12):
 
   k_sol = (low + high) / 2
   s = np.sqrt(1 + k_sol**2 - 2 * k_sol * cos_t)
-  cos_alpha = np.clip(sigma * (1 - k_sol * cos_t) / s, -1, 1)
-  alpha = float(np.arccos(cos_alpha))
+  alpha = float(np.arccos(np.clip(sigma * (1 - k_sol * cos_t) / s, -1, 1)))
   beta = float(np.pi - theta - alpha)
-  return (k_sol, k_sol * R, alpha, beta, L_theta)
+  return (k_sol, k_sol * R, alpha, beta)
 
 
 def puntos_arco_interior(R: float, Rf: float, alpha: float, beta: float, n: int = 300):
@@ -86,8 +85,8 @@ def crear_grafico_interactivo():
   plt.subplots_adjust(bottom=0.25)
 
   t_circ = np.linspace(0.0, 2.0 * np.pi, 400)
-  (linea_circulo,) = ax.plot([], [], color="#1f2937", lw=2.0, label=r"Alveolo $R$")
-  (linea_arco,) = ax.plot([], [], color="#2563eb", lw=2.5, label=r"Menisco $R_f$")
+  (linea_circulo,) = ax.plot([], [], color="#1f2937", lw=2.0)
+  (linea_arco,) = ax.plot([], [], color="#2563eb", lw=2.5)
   (linea_cuerda,) = ax.plot([], [], color="#9ca3af", lw=1.0, ls="--")
   (tangente_pared,) = ax.plot([], [], color="#111827", lw=1.3, ls=":")
   (tangente_arco,) = ax.plot([], [], color="#dc2626", lw=1.3, ls=":")
@@ -108,7 +107,6 @@ def crear_grafico_interactivo():
 
   ax.set_aspect("equal", adjustable="box")
   ax.grid(True, alpha=0.5)
-  ax.legend(loc="lower right", framealpha=0.9)
 
   def actualizar(_=None):
     deformacion = slider_deformacion.val
@@ -137,7 +135,7 @@ def crear_grafico_interactivo():
       fig.canvas.draw_idle()
       return
 
-    _, Rf, alpha, beta, _ = resolver_sistema(R, 1-Phi, theta)
+    _, Rf, alpha, beta = resolver_sistema(R, 1-Phi, theta)
     x_arc, y_arc, h, y0 = puntos_arco_interior(R, Rf, alpha, beta)
 
     # Círculo exterior, menisco y cuerda

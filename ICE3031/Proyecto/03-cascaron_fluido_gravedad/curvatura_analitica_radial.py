@@ -11,7 +11,7 @@ def resolver_sistema(R: float, Phi: float, theta: float, tol: float = 1e-12):
 
   if abs(leq - L_theta) < 1e-9:  # curvatura nula, |R_f| -> inf
     alpha = np.pi - theta
-    return (np.inf, np.inf, alpha, 0.0, L_theta)
+    return (np.inf, np.inf, alpha, 0.0)
   
   if leq < L_theta:
     sigma, k_positivo = 1.0, True  # R_f > 0 (curvatura hacia abajo)
@@ -22,9 +22,9 @@ def resolver_sistema(R: float, Phi: float, theta: float, tol: float = 1e-12):
     k2 = k * k
     k3 = k2 * k
     k4 = k2 * k2
-    num = k2 * cos_t * cos_t + 2 * k * (1 + k2) * cos_t - (2 + k2 + 2 * k4)
-    den = np.sqrt(1 + k2 - 2 * k * cos_t)
-    return 2 * (1 + k3) + sigma * (num / den) - leq
+    num = k2*cos_t*cos_t + 2*k*(1 + k2)*cos_t - (2 + k2 + 2*k4)
+    den = np.sqrt(1 + k2 - 2*k*cos_t)
+    return 2*(1 + k3) + sigma * num/den - leq
 
   if k_positivo:
     low, high = 0, 1
@@ -48,17 +48,16 @@ def resolver_sistema(R: float, Phi: float, theta: float, tol: float = 1e-12):
 
   k_sol = (low + high) / 2
   s = np.sqrt(1 + k_sol**2 - 2 * k_sol * cos_t)
-  cos_alpha = np.clip(sigma * (1 - k_sol * cos_t) / s, -1, 1)
-  alpha = float(np.arccos(cos_alpha))
+  alpha = float(np.arccos(np.clip(sigma * (1 - k_sol * cos_t) / s, -1, 1)))
   beta = float(np.pi - theta - alpha)
-  return (k_sol, k_sol * R, alpha, beta, L_theta)
+  return (k_sol, k_sol * R, alpha, beta)
 
 
 def puntos_arco_interior(R: float, Rf: float, alpha: float, beta: float, n: int = 300):
   """Genera las coordenadas (x, y) del menisco con ángulo de contacto theta = pi - (alpha + beta).
 
-  - R_f > 0 (beta > 0): curva hacia abajo (V).
-  - R_f < 0 (beta < 0): curva hacia arriba (^).
+  - R_f > 0 (beta > 0): curva hacia abajo.
+  - R_f < 0 (beta < 0): curva hacia arriba.
   """
   h = R * np.sin(alpha)
   y0 = R * np.cos(alpha)
@@ -86,16 +85,16 @@ def crear_grafico_interactivo():
   plt.subplots_adjust(bottom=0.25)
 
   t_circ = np.linspace(0.0, 2.0 * np.pi, 400)
-  (linea_circulo,) = ax.plot([], [], color="#1f2937", lw=2.0, label="Círculo R")
-  (linea_arco,) = ax.plot([], [], color="#2563eb", lw=2.5, label="Menisco R_f")
+  (linea_circulo,) = ax.plot([], [], color="#1f2937", lw=2.0)
+  (linea_arco,) = ax.plot([], [], color="#2563eb", lw=2.5)
   (linea_cuerda,) = ax.plot([], [], color="#9ca3af", lw=1.0, ls="--")
   (tangente_pared,) = ax.plot([], [], color="#111827", lw=1.3, ls=":")
   (tangente_arco,) = ax.plot([], [], color="#dc2626", lw=1.3, ls=":")
   (arco_theta,) = ax.plot([], [], color="#dc2626", lw=1.6)
   (puntos_corte,) = ax.plot([], [], "o", color="#dc2626", ms=6, zorder=5)
 
-  parche_superior = ax.fill([], [], color="#93c5fd", alpha=0.18)[0]
-  parche_inferior = ax.fill([], [], color="#2563eb", alpha=0.26)[0]
+  parche_superior = ax.fill([], [], color="#bbbbbb", alpha=0.2)[0] # gas
+  parche_inferior = ax.fill([], [], color="#2563eb", alpha=0.3)[0] # fluido
 
   texto_theta = ax.text(0, 0, "θ", color="#dc2626", fontsize=11, fontweight="bold")
   texto_info = ax.text(0.03, 0.97, "", transform=ax.transAxes, va="top", ha="left", fontsize=9.5,
@@ -108,9 +107,6 @@ def crear_grafico_interactivo():
 
   ax.set_aspect("equal", adjustable="box")
   ax.grid(True, alpha=0.5)
-  ax.axhline(0, color="#9ca3af", lw=0.6)
-  ax.axvline(0, color="#9ca3af", lw=0.6)
-  ax.legend(loc="lower right", framealpha=0.9)
 
   def actualizar(_=None):
     deformacion = slider_deformacion.val
@@ -132,15 +128,14 @@ def crear_grafico_interactivo():
       parche_superior.set_xy(np.empty((0, 2)))
       parche_inferior.set_xy(np.empty((0, 2)))
       texto_info.set_text(
-          f"θ = {theta_deg:.0f}°    Φ_ref = {Phi_ref:.3f}\n"
-          f"R = {R:.1f}    λ = {deformacion:.2f}\n"
-          f"Φ_actual = {Phi:.3f}\n"
-          "El volumen azul llena la cavidad"
+        fr"$\Phi_0 = {Phi_ref:.2f}$   $\theta = {theta_deg:.0f}$°   $R_0 = {R_ref:.1f}$" + "\n"
+        fr"$\phi_{{\lambda}} = {Phi:.2f}$    $\lambda = {deformacion:.2f}$" + "\n"
+        "El fluido llena la cavidad"
       )
       fig.canvas.draw_idle()
       return
 
-    _, Rf, alpha, beta, _ = resolver_sistema(R, Phi, theta)
+    _, Rf, alpha, beta = resolver_sistema(R, 1-Phi, theta)
     x_arc, y_arc, h, y0 = puntos_arco_interior(R, Rf, alpha, beta)
 
     # Círculo exterior, menisco y cuerda
@@ -173,7 +168,7 @@ def crear_grafico_interactivo():
     tangente_arco.set_data([h, h + long_t * tx_m], [y0, y0 + long_t * ty_m])
 
     ang_w = np.arctan2(ty_w, tx_w)
-    ang_m = np.arctan2(ty_m, tx_m)
+    #ang_m = np.arctan2(ty_m, tx_m)
     ang_m_unwrap = ang_w - theta  # Sentido horario desde pared hacia menisco
     ang_sector = np.linspace(ang_m_unwrap, ang_w, 50)
     r_sector = 0.18 * R
@@ -182,27 +177,19 @@ def crear_grafico_interactivo():
     texto_theta.set_position((h + 1.35 * r_sector * np.cos(ang_mid), y0 + 1.35 * r_sector * np.sin(ang_mid)))
 
     if np.isinf(Rf):
-      color_arco = "#059669"
-      estado = "Recta horizontal (|R_f| → ∞)"
+      estado = r"Recta horizontal ($|R_f| → \infty$)"
       rf_str = "∞"
     elif Rf > 0:
-      color_arco = "#2563eb"
-      estado = "Curvatura hacia abajo (R_f > 0)"
-      rf_str = f"{Rf:.3f}"
+      estado = r"Curvatura hacia abajo ($R_f > 0$)"
+      rf_str = f"{Rf:.1f}"
     else:
-      color_arco = "#d97706"
-      estado = "Curvatura hacia arriba (R_f < 0)"
-      rf_str = f"{Rf:.3f}"
-
-    linea_arco.set_color(color_arco)
-    parche_inferior.set_facecolor(color_arco)
+      estado = r"Curvatura hacia arriba ($R_f < 0$)"
+      rf_str = f"{Rf:.1f}"
 
     texto_info.set_text(
-      f"θ = {theta_deg:.0f}°    Φ_ref = {Phi_ref:.2f}\n"
-        f"R = {R:.1f}    λ = {deformacion:.2f}\n"
-      f"Φ_actual = {Phi:.3f}\n"
-        f"R_f = {rf_str}\n"
-        f"{estado}"
+      fr"$\Phi_0 = {Phi_ref:.2f}$   $\theta = {theta_deg:.0f}$°   $R_0 = {R_ref:.1f}$" + "\n"
+      fr"$\phi_{{\lambda}} = {Phi:.2f}$    $\lambda = {deformacion:.2f}$   $R_f$ = {rf_str}" + "\n"
+      f"{estado}"
     )
 
     margen = 1.22 * deformacion_max * R_ref
@@ -213,7 +200,7 @@ def crear_grafico_interactivo():
   ax_Phi = plt.axes((0.18, 0.13, 0.68, 0.03))
   ax_theta = plt.axes((0.18, 0.08, 0.68, 0.03))
   ax_deformacion = plt.axes((0.18, 0.03, 0.68, 0.03))
-  
+
   slider_Phi = Slider(ax_Phi, r"$\Phi_{ref}$", 0.01, 0.99, valinit=Phi_init, valstep=0.01)
   slider_theta = Slider(ax_theta, r"$\theta$ [°]", 15.0, 165.0, valinit=theta_deg_init, valstep=1.0)
   slider_deformacion = Slider(ax_deformacion, "Def radial λ", deformacion_min_init, deformacion_max, valinit=deformacion_init, valstep=0.01)
