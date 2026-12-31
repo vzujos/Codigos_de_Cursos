@@ -8,20 +8,12 @@ Selecciona la carpeta como directorio de trabajo. Desde el notebook puedes activ
 
 ~~~bash
 python -m reproduction.workflow sweep --python /usr/bin/python3 --output new_runs
-python -m reproduction.workflow audit --python /usr/bin/python3 --output new_runs
 python -m reproduction.workflow render --runs new_runs --output new_figures
 ~~~
 
 El barrido lanza en paralelo el caso seco y los casos de con fluido. Los casos de alto porcentaje de fluido se inicializan a la presión alta y continúan hacia abajo. Se conservan el último punto aceptado y el registro si la continuación falla. Un código de salida distinto de cero en esos casos es un resultado del estudio. Los archivos de un barrido completo incluyen la geometría y los campos desplazados en XDMF/HDF5.
 
-La auditoría adimensional, por defecto, usa los estados iniciales incluidos en reproduction_results/runs. Para generar esos estados desde cero, ejecuta primero:
-
-~~~bash
-python -m reproduction.workflow seeds --python /usr/bin/python3 --output new_runs
-python -m reproduction.workflow audit --python /usr/bin/python3 --output new_runs --seeds new_runs
-~~~
-
-Cada trabajo guarda un registro con diagnóstico propio. El programa protege esos registros de la sobrescritura. Usa otro directorio para una repetición. Puedes correr un subconjunto con sweep --cases dry fill10, o un punto de la auditoría con audit --points 9 --coarse-only. Las opciones --start y --stop seleccionan índices de la rampa definida en config.py.
+Cada trabajo guarda un registro con diagnóstico propio. El programa protege esos registros de la sobrescritura. Usa otro directorio para una repetición. Puedes correr un subconjunto con sweep --cases dry fill10. Las opciones --start y --stop seleccionan índices de la rampa definida en config.py.
 
 Para ensayar otra fracción con el mismo sector:
 
@@ -34,9 +26,3 @@ Para ensayar otra fracción con el mismo sector:
 ~~~bash
 python -m reproduction.workflow render --output new_figures
 ~~~
-
-## Qué se verificó
-
-- Los resultados publicados del barrido comparan la solución analítica y los FEM sobre la malla sectorial. Los estados guardados, registros y figuras están en reproduction_results/runs y reproduction_results/figures. (CAMBIAR).
-- El gráfico principal sigue las unidades y los ejes de curva_P_Vint_gajo.png. La presión interior de los casos con líquido corresponde al gas impuesto. El porcentaje de líquido se define respecto de \(V_0\), no del volumen deformado.
-- El archivo inflation-run-audit.csv conserva el registro de los intentos y su concurrencia. El flujo reproducible incluye los métodos que generaron las curvas publicadas y las pruebas adimensionales. Los otros intentos exploratorios están resumidos en el registro.

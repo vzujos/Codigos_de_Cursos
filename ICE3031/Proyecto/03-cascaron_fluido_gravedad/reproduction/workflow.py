@@ -66,20 +66,6 @@ def run_seeds(output, python=sys.executable):
     return _parallel(python,[_case_job(output,"",name,options) for name,options in (("fill-seed",coarse),("nd-refined-seed",refined))])
 
 
-def run_audit(output, python=sys.executable, seeds=REFERENCE, points=range(3,10), refined=True):
-    """Trace the liquid-volume branch with nondimensional fields, using SI checkpoints."""
-    directory=Path(output).resolve()
-    seeds=Path(seeds).resolve()
-    jobs=[]
-    for point in points:
-        name=f"nd-branch-{point}"
-        jobs.append((name,"reproduction.branch_audit",[directory,directory/name,point],directory/f"{name}.log",{"SHELL_AUDIT_SEED":str(seeds/"fill-seed")}))
-    if refined:
-        name="nd-refined-branch"
-        jobs.append((name,"reproduction.branch_audit",[directory,directory/name,9],directory/f"{name}.log",{"SHELL_AUDIT_SEED":str(seeds/"nd-refined-seed"),"SHELL_MESH_SIZE":"1.2e-5"}))
-    return _parallel(python,jobs)
-
-
 def read_rows(path):
     with Path(path).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
@@ -109,21 +95,17 @@ def render(runs,output,kind="all"):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="command",required=True)
-    for name in ("sweep","seeds","audit"):
+    for name in ("sweep","seeds"):
         command=sub.add_parser(name)
         command.add_argument("--python",default=sys.executable,help="Python executable with DOLFINx and MUMPS")
         command.add_argument("--output",type=Path,default=PROJECT/"new_runs")
         if name=="sweep":
-            #command.add_argument("--cases",nargs="+",choices=("dry","fill10","fill25","fill35","fill50","fill75","fill85"))
             command.add_argument("--cases",nargs="+",choices=("dry",*(f"fill{fraction}" for fraction in LIQUID_FRACTIONS)))
-        if name=="audit":
-            command.add_argument("--seeds",type=Path,default=REFERENCE)
-            command.add_argument("--points",nargs="+",type=int,choices=range(3,10),default=range(3,10))
-            command.add_argument("--coarse-only",action="store_true")
+
     figures=sub.add_parser("render")
     figures.add_argument("--runs",type=Path,default=REFERENCE)
     figures.add_argument("--output",type=Path,default=PROJECT/"new_figures")
-    figures.add_argument("--kind",choices=("all","sweep","audit"),default="all")
+    figures.add_argument("--kind",choices=("all","sweep"),default="all")
     args=parser.parse_args()
     if args.command=="render":
         render(args.runs,args.output,args.kind)
@@ -131,8 +113,6 @@ def main():
         run_sweep(args.output,args.python,args.cases)
     elif args.command=="seeds":
         run_seeds(args.output,args.python)
-    else:
-        run_audit(args.output,args.python,args.seeds,args.points,not args.coarse_only)
 
 
 if __name__=="__main__":

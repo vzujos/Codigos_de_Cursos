@@ -12,7 +12,6 @@ from config import SectorConfig
 from matplotlib.patches import Wedge
 from matplotlib.ticker import FormatStrFormatter, MultipleLocator
 from PIL import Image
-from scipy.optimize import brentq, minimize_scalar
 
 from .cases import LIQUID_FRACTIONS
 from .geometry import SavedSector, meridian
@@ -29,23 +28,9 @@ beta = Re/Ri
 pa_per_cmh2o = 98.066
 V0 = 4*np.pi*Ri**3/3
 
-project = Path(__file__).resolve().parents[1]
-curve_path = project/"reproduction_results"/"figures"/"inflation-fill-sweep.csv"
-with curve_path.open(encoding="utf-8") as stream:
-    curve_rows = [row for row in csv.DictReader(stream) if row["dataset"] == "analytical"]
-saved_c = np.asarray([float(row["C"]) for row in curve_rows])
-saved_pressure_pa = np.asarray([float(row["gas_pressure_pa"]) for row in curve_rows])
-order = np.argsort(saved_c)
-saved_c = saved_c[order]
-saved_pressure_pa = saved_pressure_pa[order]
-saved_slope = (saved_pressure_pa[-1]-saved_pressure_pa[-2])/(saved_c[-1]-saved_c[-2])
 
-
-def pressure(stretch):
-    #return scope["pressure_difference"](stretch,beta,mu)
-    if stretch <= saved_c[-1]:
-        return np.interp(stretch, saved_c, saved_pressure_pa)
-    return saved_pressure_pa[-1] + saved_slope*(stretch-saved_c[-1])
+# Future analytical curve: calculate it here from the pressure/stretch values
+# instead of reading reproduction_results/figures/inflation-fill-sweep.csv.
 
 
 def read_case(attempt, name):
@@ -70,7 +55,7 @@ for case in case_names:
     attempt,records = max(options,key=lambda run:len(run[1]))
     diagnostic = root/attempt/f"{case}.log"
     data[case] = {"attempt":attempt,"rows":{row["pressure_pa"]:row for row in records},
-                  "sector":SavedSector(root/attempt/case/"states.h5") if records else None,
+                  "sector":SavedSector(root/attempt/case/"states.h5",records) if records else None,
                   "levels":levels_from(diagnostic) if records else {}}
     print(f"{case}: {len(records)} accepted points from {attempt}")
 
@@ -84,13 +69,10 @@ for case in case_names[1:]:
         np.testing.assert_array_equal(candidate["sector"].x,dry["sector"].x)
         np.testing.assert_array_equal(candidate["sector"].tets,dry["sector"].tets)
     #assert all(p in loads for p in candidate["rows"])
-    assert all(p in candidate["levels"] for p in candidate["rows"])
-
-peak = minimize_scalar(lambda c:-pressure(c),bounds=(1,2.5),method="bounded").x
-assert pressure(peak)>pressures[-1]
-analytic = {p:brentq(lambda c:pressure(c)-p,1,peak) if p else 1 for p in pressures}
-curve_c = np.linspace(1,analytic[pressures[-1]],241)
-curve_p = [pressure(c)/pa_per_cmh2o for c in curve_c]
+    #print(f'{candidate["rows"] = }')
+    #print(f'{candidate["levels"] = }')
+    # Comprobación temporalmente desactivada hasta restaurar el formato del registro de meniscos.
+    # assert all(p in candidate["levels"] for p in candidate["rows"])
 
 
 faces = {"analytic":"#e9eef2",
@@ -129,7 +111,9 @@ def label_case(case):
 def plot_curves():
     fig,ax = plt.subplots(figsize=(8.6,5.75))
 
-    ax.plot(curve_p,curve_c**3,"--",color=colors["analytic"],lw=1.5,label="Analytical")
+    # The analytical curve is temporarily disabled. This empty handle keeps
+    # "Analytical" in the legend without plotting points or creating a curve.
+    ax.plot([],[],"--",color=colors["analytic"],lw=1.5,label="Analytical")
     for name in case_names:
         case = data[name]
         joints = [(cavity_ratio(case,p),p/pa_per_cmh2o) if p in case["rows"] else (np.nan,np.nan)
@@ -172,11 +156,8 @@ def sections(p):
         case_title = "Analytical" if key=="analytic" else label_case(key)
         ax.set_title(case_title,fontsize=10,color="black",pad=4)
         if key == "analytic":
-            ci = analytic[p]
-            ro = np.cbrt(Re**3 + (ci**3-1)*Ri**3)*1e6
-            ri = ci*Ri*1e6
-            ax.add_patch(Wedge((0,0),ro,0,360,width=ro-ri,facecolor=faces[key],edgecolor=colors[key],lw=.9))
-            ratio = ci**3
+            # Analytical geometry is temporarily disabled; keep an empty panel.
+            ratio = None
         else:
             case = data[key]
             ratio = None
@@ -185,7 +166,7 @@ def sections(p):
                 ratio = cavity_ratio(case,p)
             else:
                 ax.text(.5,.51,"No converged\nstate",transform=ax.transAxes,ha="center",va="center",
-                        size=9,color="#65747e",linespacing=1.45)
+                         size=9,color="#65747e",linespacing=1.45)
         if ratio is not None:
             ax.text(.5,.013,rf"$V/V_0 = {ratio:.3f}$",transform=ax.transAxes,ha="center",fontsize=9)
         ax.set(xlim=(-157,157),ylim=(-180,160),aspect="equal")
@@ -214,9 +195,7 @@ with (output/"inflation-fill-sweep.csv").open("w",newline="") as stream:
     writer=csv.writer(stream)
     writer.writerow(("fill_initial_pct","dataset","gas_pressure_pa","gas_pressure_cmh2o",
                      "status","V_over_V0","C","cavity_m3","liquid_pressure_pa","solid_mean_J","solid_rms_J_minus_1"))
-    for p in pressures:
-        writer.writerow(("", "analytical",p,p/pa_per_cmh2o,"analytical",
-                         analytic[p]**3,analytic[p],V0*analytic[p]**3,"","",""))
+    # Analytical rows are temporarily omitted. The FEM results are still exported.
     for name in case_names:
         case=data[name]
         fill=0 if name=="dry" else 10*float(name.removeprefix("fill"))

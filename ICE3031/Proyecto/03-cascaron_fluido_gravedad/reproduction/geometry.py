@@ -6,12 +6,19 @@ import pyvista as pv
 
 
 class SavedSector:
-    def __init__(self, path):
+    def __init__(self, path, load_rows=None):
         with h5py.File(path) as store:
             self.x = store["Mesh/mesh/geometry"][:]
             self.tets = store["Mesh/mesh/topology"][:]
             fields = store.get("Function/displacement", {})
-            self.states = {float(key.replace("_",".",1)): field[:] for key,field in fields.items()}
+            if load_rows and all("state_index" in row for row in load_rows):
+                ordered_fields = sorted(fields.items(), key=lambda item: float(item[0].replace("_",".",1)))
+                self.states = {}
+                for row in load_rows:
+                    state_index = int(row["state_index"])
+                    self.states[float(row["pressure_pa"])] = ordered_fields[state_index][1][:]
+            else:
+                self.states = {float(key.replace("_",".",1)): field[:] for key,field in fields.items()}
 
     def displacement_at(self, pressure_pa):
         best = min(self.states,key=lambda key:abs(key-pressure_pa))

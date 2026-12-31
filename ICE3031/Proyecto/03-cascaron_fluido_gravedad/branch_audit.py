@@ -20,7 +20,7 @@ from functools import partial
 import sector
 from config import SectorConfig
 
-from .coupling import build_fluid_coupling
+from .reproduction.coupling import build_fluid_coupling
 
 original = SectorConfig(fluid_fraction=.25,mesh_size=float(os.environ.get("SHELL_MESH_SIZE","1.8e-5")))
 R_i, mu = original.ri, original.mu

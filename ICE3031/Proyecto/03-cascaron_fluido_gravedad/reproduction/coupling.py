@@ -11,6 +11,10 @@ import ufl
 from dolfinx import default_scalar_type, fem
 from petsc4py import PETSc
 from scipy.optimize import brentq
+from curvatura_analitica_radial import (
+    #phi_actual_con_liquido_conservado,
+    resolver_sistema,
+)
 from utils import INNER_TAG, global_integral
 
 
@@ -67,6 +71,20 @@ def build_fluid_coupling(
     two_H = 2 / r
     cos_theta = np.clip((gamma_sg - gamma_fs) / gamma_fg, -1.0, 1.0)
     theta_y = float(np.arccos(cos_theta))
+
+    reference_radius = (3 * initial_cavity_volume / (4 * np.pi)) ** (1/3)
+
+    def radial_startup_state(radius: float, reference_fill: float) -> tuple[float, float]:
+        deformation = radius / reference_radius
+        phi = reference_fill / deformation**3 
+        if not 0.0 < phi < 1.0:
+            raise ValueError(f"La fraccion radial inicial debe estar en (0, 1); se obtuvo {phi:.8g}.")
+        _, meniscus_radius, alpha, _ = resolver_sistema(radius, phi, theta_y)
+        curvature = 0.0 if np.isinf(meniscus_radius) else 1.0 / meniscus_radius
+        height = radius * np.cos(alpha)
+        pressure = float(p_g.value) - 2.0 * gamma_fg * curvature
+        return height, pressure
+
     traction = (
         H_liquid * (p_f - gamma_fs * two_H) * n_cav
         + H_gas * (p_g - gamma_sg * two_H) * n_cav
@@ -165,10 +183,13 @@ def build_fluid_coupling(
             p_g.value = PETSc.ScalarType(pressure_value)
             eps_band.value = PETSc.ScalarType(requested_width)
             traction_scale.value = PETSc.ScalarType(0.0)
-            _, _, height, pressure = update_fluid_state()
+            _, radius = cavity_geometry()
+            height, pressure = radial_startup_state(radius, float(active_fill.value))
             z_m.value = height
             p_f.value = pressure
             converge_coupling(problem,sync_solution)
+            z_m.value = height
+            p_f.value = pressure
             advance(problem,sync_solution,traction_scale,1.0,0.06,0.0008,"traction scale")
             advance(problem,sync_solution,active_fill,fluid_fraction,0.02,0.00015,"liquid fill")
             started = True
@@ -183,13 +204,17 @@ def build_fluid_coupling(
         p_g.value = PETSc.ScalarType(pressure_value)
         nonlocal started
         if not started:
-            _, _, height, pressure = update_fluid_state()
+            _, radius = cavity_geometry()
+            height, pressure = radial_startup_state(radius, float(active_fill.value))
             z_m.value = height
             p_f.value = pressure
-            for weight in np.linspace(0.0, 1.0, 21):
+            for index, weight in enumerate(np.linspace(0.0, 1.0, 21)):
                 print(f'Initial traction scale {weight:.2f}', flush=True)
                 traction_scale.value = weight
                 converge_coupling(problem, sync_solution)
+                if index == 0:
+                    z_m.value = height
+                    p_f.value = pressure
             started = True
             return
         converge_coupling(problem, sync_solution)

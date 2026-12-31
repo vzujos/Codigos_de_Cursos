@@ -31,10 +31,12 @@ def run(args):
         residual_scales=scales,
     )
     shell_volume = global_integral(case.mesh,case.volume_0_form)
-    names = ("pressure_pa","cavity_m3","mean_J","rms_J_error","liquid_pressure_pa")
+    names = ("state_index","pressure_pa","cavity_m3","mean_J","rms_J_error","liquid_pressure_pa")
     args.output.mkdir(parents=True,exist_ok=False)
     pressures = np.linspace(config.p_ext,config.p_g_max,config.n_load_steps)[args.start:args.stop]
-    if args.descending:
+    if args.cycle:
+        pressures = np.concatenate((pressures, pressures[-2::-1]))
+    elif args.descending:
         pressures=pressures[::-1]
     with (args.output/"load.csv").open("w",newline="") as stream, \
             XDMFFile(case.mesh.comm,str(args.output/"states.xdmf"),"w") as states:
@@ -42,7 +44,7 @@ def run(args):
         writer.writeheader()
         stream.flush()
         states.write_mesh(case.mesh)
-        for pressure in pressures:
+        for state_index, pressure in enumerate(pressures):
             print(f"Solving {pressure:.2f} Pa at {args.fill:.0%} fill",flush=True)
             try:
                 if case.solve_load is None:
@@ -58,6 +60,7 @@ def run(args):
                 raise
             case.sync_solution()
             values={
+                "state_index": state_index,
                 "pressure_pa": float(pressure),
                 "cavity_m3": global_integral(case.mesh,case.inner_volume_form)*case.volume_scale,
                 "mean_J": global_integral(case.mesh,case.mean_J_form)/shell_volume,
@@ -65,7 +68,8 @@ def run(args):
                 "liquid_pressure_pa": case.fluid_pressure() if case.fluid_pressure else np.nan}
             
             if args.save_coefficients:
-                np.savez(args.output/f"coefficients-{pressure:.9f}.npz",
+                coefficient_state = f"state-{state_index:03d}-" if args.cycle else ""
+                np.savez(args.output/f"coefficients-{coefficient_state}{pressure:.9f}.npz",
                          *[field.x.array for field in case.problem.u])
             if case.fluid_coupling:
                 height=case.fluid_coupling.get_height()
@@ -73,7 +77,7 @@ def run(args):
                 print(f"meniscus {values['liquid_pressure_pa']:.17g} {height:.17g} {radius:.17g}",flush=True)
             case.prepare_output()
             print(f"recenter {case.export_shift():.17g}",flush=True)
-            case.write_displacement(states,float(pressure))
+            case.write_displacement(states,float(state_index))
             writer.writerow(values)
             stream.flush()
             print(values,flush=True)
@@ -89,11 +93,15 @@ def main():
     parser.add_argument("--balanced",action="store_true")
     parser.add_argument("--start",type=int,default=0)
     parser.add_argument("--stop",type=int,default=SectorConfig.n_load_steps)
-    parser.add_argument("--descending",action="store_true")
+    direction = parser.add_mutually_exclusive_group()
+    direction.add_argument("--descending",action="store_true")
+    direction.add_argument("--cycle",action="store_true",help="Ramp pressure up, then back down in one continuous solve")
     parser.add_argument("--save-coefficients",action="store_true")
     args=parser.parse_args()
     if not (0<=args.fill<1 and 0<=args.start<args.stop<=SectorConfig.n_load_steps):
         parser.error("Use 0 <= fill < 1 and 0 <= start < stop <= 10.")
+    if args.cycle and args.stop - args.start < 2:
+        parser.error("A pressure cycle requires at least two pressure points.")
     print(f"started={datetime.now(UTC).isoformat()}",flush=True)
     status=1
     try:
